@@ -1,0 +1,16 @@
+{
+  "name": "InstaCRM",
+  "short_name": "InstaCRM",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#6C3BF5",
+  "icons": [
+    {
+      "src": "https://raw.githubusercontent.com/juliansimpliciano-png/midias-instagram/main/posts/icone-instacrm-preto.jpg",
+      "sizes": "1024x1024",
+      "type": "image/jpeg",
+      "purpose": "any"
+    }
+  ]
+}
