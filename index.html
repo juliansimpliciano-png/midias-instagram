@@ -1,3 +1,4 @@
+html
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -157,7 +158,8 @@
       width: 100%; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border);
       font-family: inherit; font-size: 14px; background: #FAFAFC;
     }
-    textarea { resize: vertical; min-height: 90px; }
+    textarea { resize: vertical; min-height: 90px; line-height: 1.45; }
+    #fTema { min-height: 110px; }
     .status-pills { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
     .status-pill {
       flex: 1; min-width: 90px; padding: 10px; border-radius: 12px; border: 1.5px solid var(--border);
@@ -303,8 +305,8 @@
         </div>
       </div>
 
-      <label>Tema / Ideia (Tema_Prompt)</label>
-      <input type="text" id="fTema" placeholder="Ex: 3 erros ao investir no Tesouro Direto" />
+      <label>Tema / Ideia (Tema_Prompt) <span id="temaCount" style="float:right;font-weight:500">0 chars • sem limite</span></label>
+      <textarea id="fTema" rows="4" placeholder="Detalhe aqui sua ideia, contexto, referências, público e estilo sem limite de caracteres..." oninput="atualizarContadorTema()"></textarea>
 
       <label>Legenda (Legenda_Gerada) <span id="charCount" style="float:right;font-weight:500">0 chars</span></label>
       <textarea id="fLegenda" rows="5" oninput="atualizarContador()"></textarea>
@@ -596,6 +598,7 @@
       document.getElementById('fFlow').value = p.promptFlow || '';
       selecionarStatus(p.status.toUpperCase().startsWith('ERRO') ? 'REVISAR' : p.status);
       atualizarContador();
+      atualizarContadorTema();
 
       const urls = (p.urlImagem || '').split(/[\n,]+/).map(u => u.trim()).filter(Boolean);
       const preview = document.getElementById('mediaPreview');
@@ -617,6 +620,14 @@
     function atualizarContador() {
       const len = (document.getElementById('fLegenda').value || '').length;
       document.getElementById('charCount').textContent = `${len} chars`;
+    }
+
+    function atualizarContadorTema() {
+      const el = document.getElementById('fTema');
+      const len = (el.value || '').length;
+      document.getElementById('temaCount').textContent = `${len} chars • sem limite`;
+      el.style.height = 'auto';
+      el.style.height = Math.max(110, el.scrollHeight) + 'px';
     }
 
     function copiarFlow() {
