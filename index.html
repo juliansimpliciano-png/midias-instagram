@@ -1,4 +1,3 @@
-html
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -166,6 +165,12 @@ html
       background: #fff; font-weight: 700; font-size: 12px; cursor: pointer; text-align: center;
     }
     .status-pill.selected { border-color: var(--primary); background: #F3EEFF; color: var(--primary); }
+    .upload-row { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+    .btn-upload {
+      background: #EEF2FF; color: var(--primary); border: 1.5px dashed var(--primary);
+      padding: 10px 14px; border-radius: 12px; font-size: 13px; font-weight: 700;
+      cursor: pointer; width: 100%; text-align: center;
+    }
     .modal-actions { display: flex; gap: 10px; margin-top: 16px; }
     .btn-primary { flex: 1; background: var(--primary); color: #fff; border: none; padding: 13px; border-radius: 14px; font-weight: 700; font-size: 14px; cursor: pointer; }
     .btn-danger { background: #FEE2E2; color: #B91C1C; border: none; padding: 13px 16px; border-radius: 14px; font-weight: 700; font-size: 14px; cursor: pointer; }
@@ -311,8 +316,12 @@ html
       <label>Legenda (Legenda_Gerada) <span id="charCount" style="float:right;font-weight:500">0 chars</span></label>
       <textarea id="fLegenda" rows="5" oninput="atualizarContador()"></textarea>
 
-      <label>URL(s) da Mídia (URL_Imagem — 1 por linha para Carrossel)</label>
-      <textarea id="fUrl" rows="2" placeholder="https://raw.githubusercontent.com/..."></textarea>
+      <label>Mídia (URL_Imagem — 1 por linha para Carrossel)</label>
+      <div class="upload-row">
+        <input type="file" id="fUpload" multiple accept="image/*,video/mp4,video/quicktime" style="display:none" onchange="enviarArquivos(this.files)" />
+        <button type="button" class="btn-upload" id="btnUpload" onclick="document.getElementById('fUpload').click()">📤 Enviar Imagem(ns) ou Vídeo do Aparelho</button>
+      </div>
+      <textarea id="fUrl" rows="2" placeholder="https://raw.githubusercontent.com/..." oninput="atualizarPreviewMidia()"></textarea>
 
       <div id="flowBox">
         <label>Roteiro & Prompts Google Flow (Prompt_Flow) <button type="button" class="btn-copy" onclick="copiarFlow()">Copiar Prompt</button></label>
@@ -390,6 +399,54 @@ html
         throw new Error(json.error || 'Erro na API');
       }
       return json.data;
+    }
+
+    function lerComoBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const result = String(reader.result || '');
+          const base64 = result.includes(',') ? result.split(',')[1] : result;
+          resolve(base64);
+        };
+        reader.onerror = () => reject(new Error('Falha ao ler arquivo ' + file.name));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function enviarArquivos(files) {
+      if (!files || files.length === 0) return;
+      const btn = document.getElementById('btnUpload');
+      const urlField = document.getElementById('fUrl');
+      const urlsExistentes = (urlField.value || '').split(/[\n,]+/).map(u => u.trim()).filter(Boolean);
+
+      btn.disabled = true;
+      try {
+        for (let i = 0; i < files.length; i++) {
+          const file = files[i];
+          if (file.size > 20 * 1024 * 1024) {
+            throw new Error(`"${file.name}" passa de 20 MB. Comprima antes de enviar.`);
+          }
+          btn.textContent = `⏳ Enviando ${i + 1} de ${files.length}...`;
+          const base64 = await lerComoBase64(file);
+          const data = await chamarApi({
+            action: 'upload',
+            file: { name: file.name, mimeType: file.type, base64: base64 }
+          });
+          if (data && data.url) {
+            urlsExistentes.push(data.url);
+            urlField.value = urlsExistentes.join('\n');
+            atualizarPreviewMidia();
+          }
+        }
+        toast(`${files.length} arquivo(s) enviado(s) para GitHub e Drive!`);
+      } catch (err) {
+        toast('Erro no upload: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '📤 Enviar Imagem(ns) ou Vídeo do Aparelho';
+        document.getElementById('fUpload').value = '';
+      }
     }
 
     async function carregarDados() {
@@ -599,8 +656,11 @@ html
       selecionarStatus(p.status.toUpperCase().startsWith('ERRO') ? 'REVISAR' : p.status);
       atualizarContador();
       atualizarContadorTema();
+      atualizarPreviewMidia();
+    }
 
-      const urls = (p.urlImagem || '').split(/[\n,]+/).map(u => u.trim()).filter(Boolean);
+    function atualizarPreviewMidia() {
+      const urls = (document.getElementById('fUrl').value || '').split(/[\n,]+/).map(u => u.trim()).filter(Boolean);
       const preview = document.getElementById('mediaPreview');
       preview.innerHTML = urls.map(u => {
         if (/\.(mp4|mov)(\?.*)?$/i.test(u)) {
