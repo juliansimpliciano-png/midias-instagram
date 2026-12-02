@@ -237,6 +237,15 @@
         </button>
       </div>
 
+      <!-- Lista Clicável de Projetos Puxados / Salvos -->
+      <div class="p-3.5 rounded-2xl bg-slate-900/70 border border-slate-800 space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-slate-300">Projetos disponíveis (toque para abrir)</span>
+          <span id="modalProjCount" class="text-[11px] font-bold text-emerald-400">0</span>
+        </div>
+        <div id="modalProjectsList" class="space-y-1.5 max-h-40 overflow-y-auto"></div>
+      </div>
+
       <!-- 2. Adicionar ou Atualizar Script de Planilha -->
       <div class="p-3.5 rounded-2xl bg-slate-900/70 border border-slate-800 space-y-2.5">
         <label class="block text-xs font-bold text-slate-300">2. Adicionar / Puxar Script de Planilha (por Script ID)</label>
@@ -339,6 +348,23 @@
         document.getElementById('inputClientId').value = globalClientId;
       }
       statusSubtitle.textContent = cur.scriptId ? 'Conectado ao Script ID • Sem zoom' : 'Sem Script ID • Toque em ⚙ Projetos';
+      const modalList = document.getElementById('modalProjectsList');
+      const modalCount = document.getElementById('modalProjCount');
+      if (modalList && modalCount) {
+        modalCount.textContent = String(projects.length);
+        modalList.innerHTML = projects.map((pr, idx) => {
+          const isCur = idx === currentProjectIndex;
+          return `<button type="button" data-pick-proj="${idx}" class="pick-proj-btn w-full text-left px-3 py-2 rounded-xl border text-xs font-bold flex items-center justify-between cursor-pointer ${isCur ? 'bg-red-900/40 border-red-700 text-white' : 'bg-slate-950 border-slate-800 text-slate-300 hover:bg-slate-800'}"><span class="truncate pr-2">${pr.name}</span><span class="text-[10px] shrink-0 ${pr.scriptId ? 'text-emerald-400' : 'text-slate-500'}">${pr.scriptId ? 'Nuvem' : 'Local'}</span></button>`;
+        }).join('');
+        modalList.querySelectorAll('.pick-proj-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const idx = Number(btn.getAttribute('data-pick-proj'));
+            switchProject(idx);
+            // Mantém a lista aberta para o usuário escolher o projeto desejado na hora
+            showToast(`Projeto "${projects[idx].name}" aberto!`);
+          });
+        });
+      }
     }
 
     function switchProject(idx) {
