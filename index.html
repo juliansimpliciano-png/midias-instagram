@@ -1,1241 +1,745 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Editor GS Mobile — Multi-Projetos</title>
-  <link rel="manifest" href="manifest.json">
-  <meta name="theme-color" content="#0f1216">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="Editor GS">
-  <link rel="apple-touch-icon" href="apple-touch-icon.png">
-  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>InstaCRM • Gestão & Dashboard</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/jpeg" href="https://raw.githubusercontent.com/juliansimpliciano-png/midias-instagram/main/posts/icone-instacrm-preto.jpg" />
+  <link rel="apple-touch-icon" href="https://raw.githubusercontent.com/juliansimpliciano-png/midias-instagram/main/posts/icone-instacrm-preto.jpg" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
+    :root {
+      --primary: #6C3BF5;
+      --primary-dark: #4E27C9;
+      --bg: #F3F4F8;
+      --card: #FFFFFF;
+      --text: #18181B;
+      --muted: #71717A;
+      --border: #E4E4E7;
+      --green: #10B981;
+      --amber: #F59E0B;
+      --blue: #0EA5E9;
+      --red: #EF4444;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
-      font-family: 'Inter', sans-serif;
-      background-color: #0f1216;
-      color: #f8fafc;
+      margin: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 84px;
     }
-    /* Fonte >= 16px no editor impede zoom automático do navegador ao tocar no celular,
-       mas mantém pinça manual de dois dedos funcionando normalmente */
-    #codeEditor {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 16px;
-      line-height: 1.55;
-      tab-size: 2;
-      -webkit-user-select: text;
-      user-select: text;
-      touch-action: pan-x pan-y pinch-zoom;
+    .header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff;
+      padding: 20px 18px 26px;
+      border-bottom-left-radius: 26px;
+      border-bottom-right-radius: 26px;
+      box-shadow: 0 8px 24px rgba(108, 59, 245, 0.22);
     }
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 800; letter-spacing: -0.3px; }
+    .brand-logo { width: 32px; height: 32px; border-radius: 9px; object-fit: cover; background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,0.18); }
+    .brand span { opacity: 0.8; font-weight: 500; font-size: 13px; margin-left: 4px; }
+    .btn-sync {
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #fff;
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .hero-metric { display: flex; align-items: baseline; justify-content: space-between; }
+    .hero-label { font-size: 12px; opacity: 0.85; }
+    .hero-num { font-size: 32px; font-weight: 800; margin-top: 2px; }
+    .container { max-width: 780px; margin: -14px auto 0; padding: 0 14px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
+    @media (min-width: 600px) { .kpi-grid { grid-template-columns: repeat(4, 1fr); } }
+    .kpi-card {
+      background: var(--card); border-radius: 18px; padding: 14px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.04); cursor: pointer;
+      border: 1px solid rgba(0,0,0,0.03); transition: transform 0.12s;
+    }
+    .kpi-card:active { transform: scale(0.97); }
+    .kpi-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 6px; }
+    .kpi-title { font-size: 12px; color: var(--muted); font-weight: 600; display: flex; align-items: center; }
+    .kpi-val { font-size: 24px; font-weight: 800; margin-top: 6px; }
+    .card {
+      background: var(--card); border-radius: 20px; padding: 16px;
+      margin-bottom: 14px; box-shadow: 0 4px 16px rgba(0,0,0,0.04);
+    }
+    .card-title { font-size: 15px; font-weight: 700; margin: 0 0 12px; display: flex; justify-content: space-between; align-items: center; }
+    .charts-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    @media (min-width: 640px) { .charts-grid { grid-template-columns: 1fr 1fr; } }
+    .chart-box { position: relative; height: 210px; }
+    .search-bar {
+      width: 100%; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--border);
+      font-size: 14px; background: var(--card); margin-bottom: 10px; outline: none;
+    }
+    .chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 12px; scrollbar-width: none; }
+    .chip {
+      padding: 7px 14px; border-radius: 999px; background: var(--card);
+      border: 1px solid var(--border); font-size: 12px; font-weight: 600;
+      color: var(--muted); white-space: nowrap; cursor: pointer;
+    }
+    .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .post-card {
+      background: var(--card); border-radius: 18px; padding: 14px; margin-bottom: 10px;
+      box-shadow: 0 3px 12px rgba(0,0,0,0.04); display: flex; gap: 12px; cursor: pointer;
+      border: 1px solid rgba(0,0,0,0.03);
+    }
+    .post-thumb {
+      width: 72px; height: 86px; border-radius: 12px; background: #EEF0F6; flex-shrink: 0;
+      overflow: hidden; display: flex; align-items: center; justify-content: center;
+      font-size: 24px; position: relative;
+    }
+    .post-thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .thumb-badge {
+      position: absolute; bottom: 4px; right: 4px; background: rgba(0,0,0,0.72);
+      color: #fff; font-size: 10px; padding: 2px 5px; border-radius: 6px; font-weight: 600;
+    }
+    .post-body { flex: 1; min-width: 0; }
+    .post-meta { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-bottom: 4px; }
+    .badge { font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 999px; text-transform: uppercase; }
+    .b-REVISAR { background: #FEF3C7; color: #B45309; }
+    .b-GERAR { background: #E0F2FE; color: #0369A1; }
+    .b-AGENDADO { background: #EDE9FE; color: #5B21B6; }
+    .b-PUBLICADO { background: #D1FAE5; color: #065F46; }
+    .b-ERRO { background: #FEE2E2; color: #B91C1C; }
+    .b-tipo { background: #F4F4F5; color: #3F3F46; }
+    .post-date { font-size: 11px; color: var(--muted); font-weight: 500; }
+    .post-title { font-size: 14px; font-weight: 700; margin: 2px 0 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .post-caption { font-size: 12px; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.4; }
+    .quick-approve {
+      margin-top: 8px; background: #10B981; color: #fff; border: none; border-radius: 10px;
+      padding: 6px 10px; font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; background: #fff;
+      border-top: 1px solid var(--border); display: flex; justify-content: space-around;
+      padding: 8px 6px 12px; z-index: 50;
+    }
+    .nav-btn {
+      background: none; border: none; display: flex; flex-direction: column;
+      align-items: center; gap: 3px; font-size: 11px; font-weight: 600;
+      color: var(--muted); cursor: pointer;
+    }
+    .nav-btn.active { color: var(--primary); }
+    .nav-btn .ico { font-size: 19px; }
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.55); display: none;
+      align-items: flex-end; justify-content: center; z-index: 100;
+    }
+    @media (min-width: 640px) { .modal-bg { align-items: center; } }
+    .modal-bg.open { display: flex; }
+    .modal {
+      background: #fff; width: 100%; max-width: 620px; max-height: 92vh; overflow-y: auto;
+      border-top-left-radius: 24px; border-top-right-radius: 24px; padding: 18px 18px 28px;
+    }
+    @media (min-width: 640px) { .modal { border-radius: 24px; } }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .modal-head h3 { margin: 0; font-size: 16px; }
+    .btn-close { background: #F4F4F5; border: none; width: 32px; height: 32px; border-radius: 50%; font-size: 16px; cursor: pointer; }
+    .media-preview { display: flex; gap: 8px; overflow-x: auto; margin-bottom: 14px; }
+    .media-preview img, .media-preview video { max-height: 240px; border-radius: 14px; border: 1px solid var(--border); }
+    label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin: 10px 0 4px; }
     input, select, textarea {
-      font-size: 16px;
+      width: 100%; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border);
+      font-family: inherit; font-size: 14px; background: #FAFAFC;
     }
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    #lineNumbers {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 16px;
-      line-height: 1.55;
-      user-select: none;
-      -webkit-user-select: none;
+    textarea { resize: vertical; min-height: 90px; line-height: 1.45; }
+    #fTema { min-height: 110px; }
+    .status-pills { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+    .status-pill {
+      flex: 1; min-width: 90px; padding: 10px; border-radius: 12px; border: 1.5px solid var(--border);
+      background: #fff; font-weight: 700; font-size: 12px; cursor: pointer; text-align: center;
     }
+    .status-pill.selected { border-color: var(--primary); background: #F3EEFF; color: var(--primary); }
+    .upload-row { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+    .btn-upload {
+      background: #EEF2FF; color: var(--primary); border: 1.5px dashed var(--primary);
+      padding: 10px 14px; border-radius: 12px; font-size: 13px; font-weight: 700;
+      cursor: pointer; width: 100%; text-align: center;
+    }
+    .modal-actions { display: flex; gap: 10px; margin-top: 16px; }
+    .btn-primary { flex: 1; background: var(--primary); color: #fff; border: none; padding: 13px; border-radius: 14px; font-weight: 700; font-size: 14px; cursor: pointer; }
+    .btn-danger { background: #FEE2E2; color: #B91C1C; border: none; padding: 13px 16px; border-radius: 14px; font-weight: 700; font-size: 14px; cursor: pointer; }
+    .btn-copy { background: #EEF2FF; color: var(--primary); border: none; padding: 6px 10px; border-radius: 8px; font-size: 11px; font-weight: 700; cursor: pointer; float: right; }
+    .toast {
+      position: fixed; top: 16px; left: 50%; transform: translateX(-50%);
+      background: #18181B; color: #fff; padding: 10px 18px; border-radius: 999px;
+      font-size: 13px; font-weight: 600; z-index: 200; display: none;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+    }
+    .pin-screen {
+      position: fixed; inset: 0; background: var(--bg); z-index: 300;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px;
+    }
+    .pin-card {
+      background: #fff; border-radius: 24px; padding: 26px 22px; width: 100%; max-width: 340px;
+      text-align: center; box-shadow: 0 12px 32px rgba(0,0,0,0.08);
+    }
+    .hidden { display: none !important; }
   </style>
 </head>
-<body class="min-h-screen flex flex-col bg-[#0f1216] text-slate-100">
+<body>
+  <div id="toast" class="toast"></div>
 
-  <!-- TOPO COMPACTO -->
-  <header class="sticky top-0 z-30 bg-[#161b22] border-b border-slate-800 px-3 py-2.5">
-    <div class="max-w-5xl mx-auto flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2 min-w-0 flex-1">
-        <div class="w-8 h-8 rounded-lg bg-red-800 text-white font-black flex items-center justify-center text-sm shrink-0">★</div>
-        <div class="min-w-0 flex-1 max-w-[240px]">
-          <select id="selectProject" class="w-full px-2 py-1 rounded-lg bg-slate-900 border border-slate-700 text-white font-bold text-sm truncate"></select>
-          <p id="statusSubtitle" class="text-[11px] text-slate-400 truncate mt-0.5">Modo Local • Sem zoom automático</p>
-        </div>
+  <!-- TELA DE PIN (APENAS 1ª VEZ NO APARELHO) -->
+  <div id="pinScreen" class="pin-screen hidden">
+    <div class="pin-card">
+      <img src="https://raw.githubusercontent.com/juliansimpliciano-png/midias-instagram/main/posts/icone-instacrm-preto.jpg" alt="Logo" style="width:64px;height:64px;border-radius:16px;margin-bottom:12px" />
+      <h2 style="margin:0 0 6px;font-size:20px">InstaCRM • Vitrine</h2>
+      <p style="margin:0 0 16px;font-size:13px;color:var(--muted)">Digite seu PIN de acesso (padrão inicial: 1234)</p>
+      <input type="password" id="pinInput" placeholder="Digite o PIN" style="text-align:center;font-size:18px;letter-spacing:4px;margin-bottom:12px" />
+      <button class="btn-primary" style="width:100%" onclick="entrarComPin()">Entrar</button>
+    </div>
+  </div>
+
+  <header class="header">
+    <div class="header-top">
+      <div class="brand">
+        <img class="brand-logo" src="https://raw.githubusercontent.com/juliansimpliciano-png/midias-instagram/main/posts/icone-instacrm-preto.jpg" alt="Logo" />
+        <div>InstaCRM <span>• Vitrine</span></div>
       </div>
-
-      <div class="flex items-center gap-1.5 shrink-0">
-        <button type="button" id="btnOpenCloud" class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 cursor-pointer">
-          ⚙ Projetos
-        </button>
-        <button type="button" id="btnSaveCloudOrCopy" class="px-3 py-2 rounded-xl bg-red-700 hover:bg-red-800 text-white text-xs font-extrabold cursor-pointer">
-          Salvar
-        </button>
-        <button type="button" id="btnDeployWebApp" class="px-2.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-extrabold cursor-pointer" title="Salvar, gerar nova versão e atualizar implantação">
-          🚀 Implantar
-        </button>
+      <button class="btn-sync" onclick="rodarAutomacao()">⚡ Processar Agora</button>
+    </div>
+    <div class="hero-metric">
+      <div>
+        <div class="hero-label">Total de conteúdos no funil</div>
+        <div class="hero-num" id="heroTotal">0</div>
+      </div>
+      <div style="text-align:right">
+        <div class="hero-label">Taxa de publicação</div>
+        <div style="font-size:20px;font-weight:700" id="heroRate">0%</div>
       </div>
     </div>
   </header>
 
-  <!-- BARRA DE NAVEGAÇÃO POR FUNÇÃO + BUSCA -->
-  <section class="bg-[#12161c] border-b border-slate-800 px-3 py-2">
-    <div class="max-w-5xl mx-auto flex flex-wrap items-center gap-2">
-      <select id="selectFile" class="px-2.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-slate-100 font-semibold text-sm max-w-[140px]">
-        <option value="Código.gs">Código.gs</option>
-      </select>
-
-      <select id="selectFunction" class="flex-1 min-w-[160px] px-2.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-slate-100 font-semibold text-sm">
-        <option value="">Ir para função...</option>
-      </select>
-
-      <div class="flex items-center gap-1 shrink-0">
-        <button type="button" id="btnFontMinus" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold cursor-pointer" title="Diminuir fonte (mínimo 16px)">A-</button>
-        <button type="button" id="btnFontPlus" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold cursor-pointer" title="Aumentar fonte">A+</button>
-        <button type="button" id="btnToggleWrap" class="px-2.5 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold cursor-pointer" title="Quebrar linhas longas">↩ Wrap</button>
-        <button type="button" id="btnCheckSyntax" class="px-2.5 h-9 rounded-xl bg-emerald-900/70 hover:bg-emerald-800 border border-emerald-700 text-emerald-200 text-xs font-bold cursor-pointer" title="Verificar erros de sintaxe">✓ Checar</button>
-        <button type="button" id="btnToggleFind" class="px-2.5 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold cursor-pointer" title="Localizar no código (Ctrl+F)">🔍 Buscar</button>
-      </div>
-    </div>
-
-    <!-- Barra Localizador estilo Ctrl+F adaptada para Celular -->
-    <div id="findBar" class="hidden max-w-5xl mx-auto mt-2 pt-2 border-t border-slate-800 space-y-2">
-      <div class="flex flex-wrap items-center gap-1.5">
-        <div class="flex-1 min-w-[160px] relative flex items-center">
-          <input type="text" id="inputFind" placeholder="Localizar no código..." class="w-full pl-3 pr-20 py-2 rounded-xl bg-slate-900 border border-slate-700 text-slate-100">
-          <span id="findCounter" class="absolute right-2.5 text-[11px] font-mono font-bold text-slate-400">0/0</span>
+  <main class="container">
+    <section id="tab-dashboard">
+      <div class="kpi-grid">
+        <div class="kpi-card" onclick="irParaPosts('REVISAR')">
+          <div class="kpi-title"><span class="kpi-dot" style="background:var(--amber)"></span>Revisar</div>
+          <div class="kpi-val" id="kpiRevisar">0</div>
         </div>
-        <button type="button" id="btnFindCase" class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-mono font-bold text-slate-300 cursor-pointer" title="Diferenciar maiúsculas e minúsculas">Aa</button>
-        <button type="button" id="btnFindPrev" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold cursor-pointer" title="Resultado anterior">▲</button>
-        <button type="button" id="btnFindNext" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold cursor-pointer" title="Próximo resultado">▼</button>
-        <button type="button" id="btnCloseFind" class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-400 cursor-pointer" title="Fechar localizador">✕</button>
-      </div>
-      <div class="flex flex-wrap items-center gap-1.5">
-        <input type="text" id="inputReplace" placeholder="Substituir por..." class="flex-1 min-w-[150px] px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-slate-100">
-        <button type="button" id="btnReplaceOne" class="px-3 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold cursor-pointer">Substituir</button>
-        <button type="button" id="btnReplaceAll" class="px-3 py-2 rounded-xl bg-amber-800 hover:bg-amber-900 text-white text-xs font-bold cursor-pointer">Substituir Tudo</button>
-      </div>
-    </div>
-  </section>
-
-  <!-- BARRA TÁTIL DE AÇÕES RÁPIDAS (SELEÇÃO, FUNÇÕES, COLAR, DESFAZER) -->
-  <section class="bg-[#161b22] border-b border-slate-800 px-3 py-2">
-    <div class="max-w-5xl mx-auto flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-      <button type="button" id="btnUndo" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold shrink-0 cursor-pointer">↩ Desfazer</button>
-      <button type="button" id="btnSelectFunc" class="px-3 py-2 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-bold shrink-0 cursor-pointer">🎯 Selecionar Função</button>
-      <button type="button" id="btnSelectAll" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold shrink-0 cursor-pointer">Selecionar Tudo</button>
-      <button type="button" id="btnCopySel" class="px-3 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shrink-0 cursor-pointer">📋 Copiar</button>
-      <button type="button" id="btnPasteAtCursor" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold shrink-0 cursor-pointer">📥 Colar</button>
-      <button type="button" id="btnOpenAddFunc" class="px-3 py-2 rounded-xl bg-red-800 hover:bg-red-900 text-white text-xs font-bold shrink-0 cursor-pointer">+ Função</button>
-      <button type="button" id="btnRemoveFunc" class="px-3 py-2 rounded-xl bg-rose-950 hover:bg-rose-900 border border-rose-800 text-rose-200 text-xs font-bold shrink-0 cursor-pointer">🗑 Remover Função</button>
-      <label class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold shrink-0 cursor-pointer">
-        📂 Abrir .gs/.txt
-        <input type="file" id="fileImport" accept=".gs,.js,.txt,.json" class="hidden">
-      </label>
-      <button type="button" id="btnDownloadFile" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold shrink-0 cursor-pointer">⬇ Baixar .gs</button>
-    </div>
-  </section>
-
-  <!-- ÁREA PRINCIPAL DO EDITOR -->
-  <main class="flex-1 flex flex-col max-w-5xl w-full mx-auto p-2 sm:p-3">
-    <div class="flex-1 flex flex-col rounded-2xl border border-slate-800 bg-[#0b0e12] overflow-hidden shadow-xl">
-      <div class="px-3 py-1.5 bg-[#12161c] border-b border-slate-800 flex items-center justify-between text-[11px] text-slate-400 gap-2">
-        <div class="flex items-center gap-2">
-          <span id="cursorInfo">Linha 1 • 0 caracteres</span>
-          <button type="button" id="btnOpenGoToLine" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold cursor-pointer">Ir p/ linha</button>
+        <div class="kpi-card" onclick="irParaPosts('AGENDADO')">
+          <div class="kpi-title"><span class="kpi-dot" style="background:var(--primary)"></span>Agendados</div>
+          <div class="kpi-val" id="kpiAgendado">0</div>
         </div>
-        <span id="selectionInfo" class="text-emerald-400 font-semibold"></span>
+        <div class="kpi-card" onclick="irParaPosts('PUBLICADO')">
+          <div class="kpi-title"><span class="kpi-dot" style="background:var(--green)"></span>Publicados</div>
+          <div class="kpi-val" id="kpiPublicado">0</div>
+        </div>
+        <div class="kpi-card" onclick="irParaPosts('ERRO')">
+          <div class="kpi-title"><span class="kpi-dot" style="background:var(--red)"></span>Erros</div>
+          <div class="kpi-val" id="kpiErro">0</div>
+        </div>
       </div>
 
-      <div class="flex-1 flex min-h-[56vh] relative overflow-hidden">
-        <pre id="lineNumbers" aria-hidden="true" class="w-11 py-3.5 px-1.5 bg-[#0f1318] border-r border-slate-800/80 text-slate-500 text-right overflow-hidden shrink-0">1</pre>
-        <textarea
-          id="codeEditor"
-          spellcheck="false"
-          autocapitalize="off"
-          autocomplete="off"
-          autocorrect="off"
-          wrap="off"
-          class="flex-1 w-full min-h-[56vh] p-3.5 bg-[#0b0e12] text-slate-100 focus:outline-none resize-none overflow-auto"
-          placeholder="Cole aqui o código do seu Google Apps Script ou conecte na nuvem..."
-        ></textarea>
+      <div class="charts-grid">
+        <div class="card">
+          <h4 class="card-title">Funil por Status</h4>
+          <div class="chart-box"><canvas id="chartStatus"></canvas></div>
+        </div>
+        <div class="card">
+          <h4 class="card-title">Distribuição por Formato</h4>
+          <div class="chart-box"><canvas id="chartTipo"></canvas></div>
+        </div>
       </div>
 
-      <!-- Barra de Símbolos Rápidos para Celular (estilo teclado de código) -->
-      <div id="symbolBar" class="bg-[#161b22] border-t border-slate-800 px-2 py-1.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-        <button type="button" data-sym="  " class="sym-btn px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-mono font-bold text-amber-300 shrink-0 cursor-pointer">Tab</button>
-        <button type="button" data-sym="{}" data-offset="1" class="sym-btn px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-sm font-mono font-bold shrink-0 cursor-pointer">{ }</button>
-        <button type="button" data-sym="()" data-offset="1" class="sym-btn px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-sm font-mono font-bold shrink-0 cursor-pointer">( )</button>
-        <button type="button" data-sym=";" class="sym-btn px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-sm font-mono font-bold shrink-0 cursor-pointer">;</button>
-        <button type="button" data-sym=" = " class="sym-btn px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-sm font-mono font-bold shrink-0 cursor-pointer">=</button>
-        <button type="button" data-sym=" === " class="sym-btn px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-mono font-bold shrink-0 cursor-pointer">===</button>
-        <button type="button" data-sym="''" data-offset="1" class="sym-btn px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-sm font-mono font-bold shrink-0 cursor-pointer">' '</button>
-        <button type="button" data-sym='""' data-offset="1" class="sym-btn px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-sm font-mono font-bold shrink-0 cursor-pointer">" "</button>
-        <button type="button" data-sym="[]" data-offset="1" class="sym-btn px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-sm font-mono font-bold shrink-0 cursor-pointer">[ ]</button>
-        <button type="button" data-sym=" => " class="sym-btn px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-mono font-bold shrink-0 cursor-pointer">=&gt;</button>
-        <button type="button" data-sym="// " class="sym-btn px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-mono font-bold text-slate-400 shrink-0 cursor-pointer">//</button>
+      <div class="card">
+        <h4 class="card-title">Próximos Agendamentos <span style="font-size:12px;color:var(--primary);cursor:pointer" onclick="irParaPosts('TODOS')">Ver todos</span></h4>
+        <div id="proximosList"></div>
       </div>
-    </div>
+    </section>
+
+    <section id="tab-posts" class="hidden">
+      <input type="text" id="searchInput" class="search-bar" placeholder="Buscar por tema ou legenda..." oninput="renderizarPosts()" />
+      <div class="chips" id="filterChips">
+        <div class="chip active" onclick="setFiltro('TODOS', this)">Todos</div>
+        <div class="chip" onclick="setFiltro('REVISAR', this)">Revisar</div>
+        <div class="chip" onclick="setFiltro('GERAR', this)">Gerar</div>
+        <div class="chip" onclick="setFiltro('AGENDADO', this)">Agendados</div>
+        <div class="chip" onclick="setFiltro('PUBLICADO', this)">Publicados</div>
+        <div class="chip" onclick="setFiltro('ERRO', this)">Erros</div>
+      </div>
+      <div id="postsList"></div>
+    </section>
   </main>
 
-  <!-- MODAL: ADICIONAR FUNÇÃO -->
-  <div id="modalAddFunc" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-[#161b22] border border-slate-700 rounded-3xl max-w-md w-full p-5 space-y-4 shadow-2xl">
-      <div class="flex items-center justify-between">
-        <h2 class="text-base font-bold text-white">Adicionar Nova Função</h2>
-        <button type="button" id="btnCloseAddFunc" class="w-8 h-8 rounded-full bg-slate-800 text-slate-300 font-bold cursor-pointer">✕</button>
+  <div id="modalBg" class="modal-bg" onclick="fecharSeFora(event)">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="modalTitle">Detalhes do Post</h3>
+        <button class="btn-close" onclick="fecharModal()">✕</button>
       </div>
 
-      <div class="space-y-3">
+      <div id="mediaPreview" class="media-preview"></div>
+
+      <label>Status do Fluxo</label>
+      <div class="status-pills" id="statusPills">
+        <div class="status-pill" onclick="selecionarStatus('GERAR')">GERAR</div>
+        <div class="status-pill" onclick="selecionarStatus('REVISAR')">REVISAR</div>
+        <div class="status-pill" onclick="selecionarStatus('AGENDADO')">AGENDADO</div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
         <div>
-          <label class="block text-xs font-bold text-slate-300 mb-1">Modelo pronto</label>
-          <select id="addFuncTemplate" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-slate-100">
-            <option value="helper">Função auxiliar simples</option>
-            <option value="post_route">Nova rota no doPost + função</option>
-            <option value="get_route">Nova rota no doGet + função</option>
+          <label>Data e Hora</label>
+          <input type="datetime-local" id="fData" />
+        </div>
+        <div>
+          <label>Formato (Tipo_Post)</label>
+          <select id="fTipo">
+            <option value="IMAGEM">IMAGEM</option>
+            <option value="CARROSSEL">CARROSSEL</option>
+            <option value="REELS">REELS</option>
+            <option value="TEXTO">TEXTO</option>
           </select>
         </div>
-
-        <div>
-          <label class="block text-xs font-bold text-slate-300 mb-1">Nome da função / ação *</label>
-          <input type="text" id="addFuncName" placeholder="Ex: minhaNovaFuncao" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-slate-100">
-        </div>
-
-        <div>
-          <label class="block text-xs font-bold text-slate-300 mb-1">Corpo inicial (opcional)</label>
-          <textarea id="addFuncBody" rows="4" placeholder="  return jsonOut_({ status: 'success' });" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-slate-100 font-mono"></textarea>
-        </div>
       </div>
 
-      <button type="button" id="btnConfirmAddFunc" class="w-full py-3 rounded-xl bg-red-700 hover:bg-red-800 text-white text-sm font-extrabold cursor-pointer">
-        Inserir no Código
-      </button>
-    </div>
-  </div>
+      <label>Tema / Ideia (Tema_Prompt) <span id="temaCount" style="float:right;font-weight:500">0 chars • sem limite</span></label>
+      <textarea id="fTema" rows="4" placeholder="Detalhe aqui sua ideia, contexto, referências, público e estilo sem limite de caracteres..." oninput="atualizarContadorTema()"></textarea>
 
-  <!-- MODAL: CONFIRMAR REMOÇÃO DE FUNÇÃO -->
-  <div id="modalConfirmRemove" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-[#161b22] border border-slate-700 rounded-3xl max-w-sm w-full p-5 space-y-4 shadow-2xl">
-      <h2 class="text-base font-bold text-white">Remover Função</h2>
-      <p id="txtRemoveFuncName" class="text-sm text-slate-300 leading-relaxed"></p>
-      <div class="flex gap-2 justify-end">
-        <button type="button" id="btnCancelRemove" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-bold cursor-pointer">Cancelar</button>
-        <button type="button" id="btnConfirmRemove" class="px-4 py-2 rounded-xl bg-rose-700 hover:bg-rose-800 text-white text-xs font-extrabold cursor-pointer">Remover</button>
+      <label>Legenda (Legenda_Gerada) <span id="charCount" style="float:right;font-weight:500">0 chars</span></label>
+      <textarea id="fLegenda" rows="5" oninput="atualizarContador()"></textarea>
+
+      <label>Mídia (URL_Imagem — 1 por linha para Carrossel)</label>
+      <div class="upload-row">
+        <input type="file" id="fUpload" multiple accept="image/*,video/mp4,video/quicktime" style="display:none" onchange="enviarArquivos(this.files)" />
+        <button type="button" class="btn-upload" id="btnUpload" onclick="document.getElementById('fUpload').click()">📤 Enviar Imagem(ns) ou Vídeo do Aparelho</button>
+      </div>
+      <textarea id="fUrl" rows="2" placeholder="https://raw.githubusercontent.com/..." oninput="atualizarPreviewMidia()"></textarea>
+
+      <div id="flowBox">
+        <label>Roteiro & Prompts Google Flow (Prompt_Flow) <button type="button" class="btn-copy" onclick="copiarFlow()">Copiar Prompt</button></label>
+        <textarea id="fFlow" rows="4"></textarea>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" id="btnExcluir" class="btn-danger" onclick="excluirPost()">Excluir</button>
+        <button type="button" class="btn-primary" onclick="salvarPost()">Salvar Alterações</button>
       </div>
     </div>
   </div>
 
-  <!-- MODAL: PROJETOS & CONEXÃO SIMPLIFICADA -->
-  <div id="modalCloud" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-[#161b22] border border-slate-700 rounded-3xl max-w-md w-full p-5 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto">
-      <div class="flex items-center justify-between">
-        <h2 class="text-base font-bold text-white">Meus Projetos Apps Script</h2>
-        <button type="button" id="btnCloseCloud" class="w-8 h-8 rounded-full bg-slate-800 text-slate-300 font-bold cursor-pointer">✕</button>
-      </div>
-
-      <!-- 1. Conexão Global -->
-      <div class="p-3.5 rounded-2xl bg-slate-900/70 border border-slate-800 space-y-2.5">
-        <label class="block text-xs font-bold text-slate-300">1. Client ID do Google (configura 1 vez só)</label>
-        <input type="text" id="inputClientId" placeholder="Cole seu Client ID (...apps.googleusercontent.com)" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-slate-100">
-        <button type="button" id="btnSyncDriveProjects" class="w-full py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-extrabold cursor-pointer">
-          🔄 Conectar &amp; Puxar Projetos do Google
-        </button>
-      </div>
-
-      <!-- Lista Clicável de Projetos Puxados / Salvos -->
-      <div class="p-3.5 rounded-2xl bg-slate-900/70 border border-slate-800 space-y-2">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-bold text-slate-300">Projetos disponíveis (toque para abrir)</span>
-          <span id="modalProjCount" class="text-[11px] font-bold text-emerald-400">0</span>
-        </div>
-        <div id="modalProjectsList" class="space-y-1.5 max-h-40 overflow-y-auto"></div>
-      </div>
-
-      <!-- 2. Adicionar ou Atualizar Script de Planilha -->
-      <div class="p-3.5 rounded-2xl bg-slate-900/70 border border-slate-800 space-y-2.5">
-        <label class="block text-xs font-bold text-slate-300">2. Adicionar / Puxar Script de Planilha (por Script ID)</label>
-        <input type="text" id="inputProjectName" placeholder="Nome (ex: Vitrine da Esquerda)" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-slate-100">
-        <input type="text" id="inputScriptId" placeholder="Script ID (em Configurações do projeto)" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-slate-100">
-        <div class="flex gap-2">
-          <button type="button" id="btnAddAndPullProject" class="flex-1 py-2.5 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-extrabold cursor-pointer">
-            + Salvar e Puxar Código
-          </button>
-          <button type="button" id="btnDeleteProject" class="px-3 py-2.5 rounded-xl bg-rose-950 hover:bg-rose-900 border border-rose-800 text-rose-200 text-xs font-bold cursor-pointer" title="Excluir projeto atual da lista">
-            🗑
-          </button>
-        </div>
-      </div>
-
-      <p class="text-[11px] text-slate-400 leading-relaxed">
-        Depois de puxar seus projetos, basta alternar pelo menu do topo que o código real carrega sozinho.
-      </p>
-    </div>
-  </div>
-
-  <!-- MODAL: IR PARA LINHA -->
-  <div id="modalGoToLine" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-[#161b22] border border-slate-700 rounded-3xl max-w-xs w-full p-5 space-y-4 shadow-2xl">
-      <div class="flex items-center justify-between">
-        <h2 class="text-base font-bold text-white">Ir para Linha</h2>
-        <button type="button" id="btnCloseGoToLine" class="w-8 h-8 rounded-full bg-slate-800 text-slate-300 font-bold cursor-pointer">✕</button>
-      </div>
-      <input type="number" id="inputGoToLine" min="1" placeholder="Ex: 139" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-slate-100">
-      <button type="button" id="btnConfirmGoToLine" class="w-full py-2.5 rounded-xl bg-red-700 hover:bg-red-800 text-white text-sm font-extrabold cursor-pointer">Ir agora</button>
-    </div>
-  </div>
-
-  <!-- TOAST -->
-  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 bg-slate-900 border border-slate-700 text-white px-4 py-3 rounded-2xl shadow-2xl text-xs font-bold"></div>
+  <nav class="bottom-nav">
+    <button class="nav-btn active" id="nav-dashboard" onclick="mudarAba('dashboard')">
+      <span class="ico">📊</span>Dashboard
+    </button>
+    <button class="nav-btn" id="nav-posts" onclick="mudarAba('posts')">
+      <span class="ico">🗂️</span>Posts
+    </button>
+    <button class="nav-btn" onclick="abrirNovoPost()">
+      <span class="ico">➕</span>Novo Post
+    </button>
+    <button class="nav-btn" onclick="carregarDados()">
+      <span class="ico">🔄</span>Atualizar
+    </button>
+  </nav>
 
   <script>
-    const SAMPLE_GS = `// Nenhum Script ID configurado neste projeto ainda.
-// Toque em "⚙ Projetos", cole o Script ID do seu Apps Script
-// e toque em "⬇ Carregar do Script" para puxar o código real.
-`;
+    const API_URL = "https://script.google.com/macros/s/AKfycbyPuNk0k9QdDt1ssnLdJGwkynTmOrTHTOKpCH1CM30ju1n9xV7eka5sxe1lXe2cr0cKUw/exec";
+    let PIN = localStorage.getItem("instacrm_pin") || "";
+    let STATE = { posts: [], stats: {} };
+    let FILTRO_ATUAL = 'TODOS';
+    let POST_EDIT = null;
+    let STATUS_SEL = 'GERAR';
+    let chartStatusInst = null;
+    let chartTipoInst = null;
 
-    const editor = document.getElementById('codeEditor');
-    const selectProject = document.getElementById('selectProject');
-    const selectFile = document.getElementById('selectFile');
-    const selectFunction = document.getElementById('selectFunction');
-    const cursorInfo = document.getElementById('cursorInfo');
-    const selectionInfo = document.getElementById('selectionInfo');
-    const statusSubtitle = document.getElementById('statusSubtitle');
-
-    let projects = [
-      {
-        id: 'proj_vitrine',
-        name: 'Vitrine da Esquerda',
-        scriptId: '',
-        clientId: '',
-        files: [{ name: 'Código.gs', type: 'SERVER_JS', source: SAMPLE_GS }]
-      },
-      {
-        id: 'proj_novo',
-        name: 'Outro Projeto GS',
-        scriptId: '',
-        clientId: '',
-        files: [{ name: 'Código.gs', type: 'SERVER_JS', source: '// Cole ou carregue o código deste projeto\nfunction doGet(e) {\n  return ContentService.createTextOutput("OK");\n}\n' }]
-      }
-    ];
-    let currentProjectIndex = 0;
-    let projectFiles = projects[0].files;
-    let currentFileIndex = 0;
-    let undoStack = [];
-    let currentFontSize = 16;
-    let pendingRemoveBounds = null;
-    let globalClientId = '';
-    try { globalClientId = localStorage.getItem('vitrine_gs_global_cid') || ''; } catch (e) {}
-    let accessToken = '';
-    try {
-      const tok = localStorage.getItem('vitrine_gs_token');
-      const exp = Number(localStorage.getItem('vitrine_gs_token_exp') || 0);
-      if (tok && Date.now() < exp) accessToken = tok;
-    } catch (e) {}
-    let lastSearchIndex = 0;
-
-    function showToast(msg) {
-      const t = document.getElementById('toast');
-      t.textContent = msg;
-      t.classList.remove('hidden');
-      clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => t.classList.add('hidden'), 2800);
-    }
-
-    function renderProjectSelector() {
-      selectProject.innerHTML = projects.map((p, idx) => `<option value="${idx}">${p.name}</option>`).join('');
-      selectProject.value = String(currentProjectIndex);
-      const cur = projects[currentProjectIndex];
-      document.getElementById('inputProjectName').value = cur.name || '';
-      document.getElementById('inputScriptId').value = cur.scriptId || '';
-      if (globalClientId) document.getElementById('inputClientId').value = globalClientId;
-      else if (cur.clientId) {
-        globalClientId = cur.clientId;
-        document.getElementById('inputClientId').value = globalClientId;
-      }
-      statusSubtitle.textContent = cur.scriptId ? 'Conectado ao Script ID • Sem zoom' : 'Sem Script ID • Toque em ⚙ Projetos';
-      const modalList = document.getElementById('modalProjectsList');
-      const modalCount = document.getElementById('modalProjCount');
-      if (modalList && modalCount) {
-        modalCount.textContent = String(projects.length);
-        modalList.innerHTML = projects.map((pr, idx) => {
-          const isCur = idx === currentProjectIndex;
-          return `<button type="button" data-pick-proj="${idx}" class="pick-proj-btn w-full text-left px-3 py-2 rounded-xl border text-xs font-bold flex items-center justify-between cursor-pointer ${isCur ? 'bg-red-900/40 border-red-700 text-white' : 'bg-slate-950 border-slate-800 text-slate-300 hover:bg-slate-800'}"><span class="truncate pr-2">${pr.name}</span><span class="text-[10px] shrink-0 ${pr.scriptId ? 'text-emerald-400' : 'text-slate-500'}">${pr.scriptId ? 'Nuvem' : 'Local'}</span></button>`;
-        }).join('');
-        modalList.querySelectorAll('.pick-proj-btn').forEach(btn => {
-          btn.addEventListener('click', () => {
-            const idx = Number(btn.getAttribute('data-pick-proj'));
-            switchProject(idx);
-            // Mantém a lista aberta para o usuário escolher o projeto desejado na hora
-            showToast(`Projeto "${projects[idx].name}" aberto!`);
-          });
-        });
-      }
-    }
-
-    function switchProject(idx) {
-      persistDraft();
-      currentProjectIndex = Math.max(0, Math.min(projects.length - 1, Number(idx) || 0));
-      projectFiles = projects[currentProjectIndex].files;
-      currentFileIndex = 0;
-      undoStack = [];
-      renderProjectSelector();
-      renderFileSelector();
-      editor.value = projectFiles[0]?.source || '';
-      refreshFunctionsList();
-      updateCursorStats();
-      try { localStorage.setItem('vitrine_gs_active_project', String(currentProjectIndex)); } catch (e) {}
-      const cur = projects[currentProjectIndex];
-      const cid = getEffectiveClientId();
-      if (cur && cur.scriptId && accessToken) {
-        loadProjectFromCloud(cur.scriptId, accessToken, false);
-      } else if (cur && cur.scriptId && cid && !cur.syncedOnce) {
-        ensureGoogleAuth(cid, (tok) => loadProjectFromCloud(cur.scriptId, tok, false));
-      }
-    }
-
-    function loadSavedDraft() {
-      try {
-        const savedList = localStorage.getItem('vitrine_gs_projects_v2');
-        if (savedList) {
-          const parsed = JSON.parse(savedList);
-          if (Array.isArray(parsed) && parsed.length > 0) projects = parsed;
-        }
-        const activeIdx = localStorage.getItem('vitrine_gs_active_project');
-        if (activeIdx !== null) {
-          currentProjectIndex = Math.max(0, Math.min(projects.length - 1, Number(activeIdx) || 0));
-        }
-      } catch (e) {}
-      projectFiles = projects[currentProjectIndex].files;
-      renderProjectSelector();
-      renderFileSelector();
-      editor.value = projectFiles[currentFileIndex]?.source || '';
-      refreshFunctionsList();
-      updateCursorStats();
-    }
-
-    function persistDraft() {
-      if (projectFiles[currentFileIndex]) {
-        projectFiles[currentFileIndex].source = editor.value;
-      }
-      projects[currentProjectIndex].files = projectFiles;
-      try {
-        localStorage.setItem('vitrine_gs_projects_v2', JSON.stringify(projects));
-      } catch (e) {}
-    }
-
-    selectProject.addEventListener('change', (e) => {
-      switchProject(e.target.value);
-      showToast(`Projeto: ${projects[currentProjectIndex].name}`);
-    });
-
-    function pushUndo() {
-      const val = editor.value;
-      if (undoStack[undoStack.length - 1] !== val) {
-        undoStack.push(val);
-        if (undoStack.length > 40) undoStack.shift();
-      }
-    }
-
-    function renderFileSelector() {
-      selectFile.innerHTML = projectFiles.map((f, idx) => `<option value="${idx}">${f.name}</option>`).join('');
-      selectFile.value = String(currentFileIndex);
-    }
-
-    function parseFunctions(code) {
-      const list = [];
-      const regex = /^[ \t]*function\s+([A-Za-z0-9_$]+)\s*\([^)]*\)\s*\{/gm;
-      let match;
-      while ((match = regex.exec(code)) !== null) {
-        const start = match.index;
-        let depth = 0;
-        let end = code.length;
-        let inString = false;
-        let strChar = '';
-        for (let i = match.index + match[0].length - 1; i < code.length; i++) {
-          const ch = code[i];
-          const prev = i > 0 ? code[i - 1] : '';
-          if (inString) {
-            if (ch === strChar && prev !== '\\') inString = false;
-            continue;
-          }
-          if (ch === '"' || ch === "'" || ch === '`') {
-            inString = true;
-            strChar = ch;
-            continue;
-          }
-          if (ch === '{') depth++;
-          else if (ch === '}') {
-            depth--;
-            if (depth === 0) {
-              end = i + 1;
-              break;
-            }
-          }
-        }
-        list.push({ name: match[1], start, end });
-      }
-      return list;
-    }
-
-    function refreshFunctionsList() {
-      const funcs = parseFunctions(editor.value);
-      selectFunction.innerHTML = '<option value="">Ir para função (' + funcs.length + ')...</option>' +
-        funcs.map((fn, i) => `<option value="${i}">${fn.name}()</option>`).join('');
-    }
-
-    function findFunctionAtCursor() {
-      const pos = editor.selectionStart;
-      const funcs = parseFunctions(editor.value);
-      return funcs.find(fn => pos >= fn.start && pos <= fn.end) || null;
-    }
-
-    function updateCursorStats() {
-      const pos = editor.selectionStart || 0;
-      const selLen = (editor.selectionEnd || 0) - pos;
-      const line = editor.value.slice(0, pos).split('\n').length;
-      cursorInfo.textContent = `Linha ${line} • ${editor.value.length} caracteres`;
-      selectionInfo.textContent = selLen > 0 ? `${selLen} selecionados` : '';
-    }
-
-    editor.addEventListener('input', () => {
-      persistDraft();
-      refreshFunctionsList();
-      updateCursorStats();
-    });
-    editor.addEventListener('beforeinput', () => pushUndo());
-    editor.addEventListener('click', updateCursorStats);
-    editor.addEventListener('keyup', updateCursorStats);
-    editor.addEventListener('select', updateCursorStats);
-
-    selectFile.addEventListener('change', (e) => {
-      persistDraft();
-      currentFileIndex = Number(e.target.value) || 0;
-      editor.value = projectFiles[currentFileIndex].source || '';
-      refreshFunctionsList();
-      updateCursorStats();
-    });
-
-    selectFunction.addEventListener('change', (e) => {
-      const idx = e.target.value;
-      if (idx === '') return;
-      const funcs = parseFunctions(editor.value);
-      const fn = funcs[Number(idx)];
-      if (!fn) return;
-      editor.focus();
-      editor.setSelectionRange(fn.start, fn.start);
-      const linesBefore = editor.value.slice(0, fn.start).split('\n').length - 1;
-      editor.scrollTop = Math.max(0, linesBefore * currentFontSize * 1.55 - 40);
-      updateCursorStats();
-      showToast(`Cursor em ${fn.name}()`);
-    });
-
-    document.getElementById('btnFontPlus').addEventListener('click', () => {
-      currentFontSize = Math.min(24, currentFontSize + 2);
-      editor.style.fontSize = currentFontSize + 'px';
-      showToast(`Fonte: ${currentFontSize}px`);
-    });
-
-    document.getElementById('btnFontMinus').addEventListener('click', () => {
-      currentFontSize = Math.max(16, currentFontSize - 2);
-      editor.style.fontSize = currentFontSize + 'px';
-      showToast(`Fonte: ${currentFontSize}px (mínimo anti-zoom)`);
-    });
-
-    document.getElementById('btnUndo').addEventListener('click', () => {
-      if (undoStack.length === 0) return showToast('Nada para desfazer.');
-      editor.value = undoStack.pop();
-      persistDraft();
-      refreshFunctionsList();
-      updateCursorStats();
-      showToast('Desfeito');
-    });
-
-    document.getElementById('btnSelectFunc').addEventListener('click', () => {
-      const fn = findFunctionAtCursor();
-      if (!fn) return showToast('Toque dentro de uma função primeiro.');
-      editor.focus();
-      editor.setSelectionRange(fn.start, fn.end);
-      updateCursorStats();
-      showToast(`Função ${fn.name}() selecionada!`);
-    });
-
-    document.getElementById('btnSelectAll').addEventListener('click', () => {
-      editor.focus();
-      editor.setSelectionRange(0, editor.value.length);
-      updateCursorStats();
-      showToast('Todo o código selecionado!');
-    });
-
-    function copyTextFallback(text) {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        return navigator.clipboard.writeText(text).catch(() => {
-          document.execCommand('copy');
-        });
-      }
-      document.execCommand('copy');
-      return Promise.resolve();
-    }
-
-    document.getElementById('btnCopySel').addEventListener('click', async () => {
-      const start = editor.selectionStart;
-      const end = editor.selectionEnd;
-      const text = end > start ? editor.value.slice(start, end) : editor.value;
-      await copyTextFallback(text);
-      showToast(end > start ? 'Trecho selecionado copiado!' : 'Código inteiro copiado!');
-    });
-
-    document.getElementById('btnPasteAtCursor').addEventListener('click', async () => {
-      try {
-        const text = await navigator.clipboard.readText();
-        if (!text) return showToast('Área de transferência vazia.');
-        pushUndo();
-        const start = editor.selectionStart;
-        const end = editor.selectionEnd;
-        editor.value = editor.value.slice(0, start) + text + editor.value.slice(end);
-        editor.setSelectionRange(start + text.length, start + text.length);
-        persistDraft();
-        refreshFunctionsList();
-        updateCursorStats();
-        showToast('Colado no cursor!');
-      } catch (e) {
-        showToast('Use colar nativo do teclado (clique e segure no texto).');
-      }
-    });
-
-    // Localizador estilo Ctrl+F adaptado para celular (contador ao vivo, Anterior/Próximo, Aa, Substituir Tudo)
-    const findBar = document.getElementById('findBar');
-    const inputFind = document.getElementById('inputFind');
-    const inputReplace = document.getElementById('inputReplace');
-    const findCounter = document.getElementById('findCounter');
-    const btnFindCase = document.getElementById('btnFindCase');
-    let findCaseSensitive = false;
-    let findMatches = [];
-    let currentMatchIdx = -1;
-
-    function computeFindMatches(keepSelection = false) {
-      const term = inputFind.value;
-      findMatches = [];
-      if (!term) {
-        currentMatchIdx = -1;
-        findCounter.textContent = '0/0';
-        return;
-      }
-      const hay = findCaseSensitive ? editor.value : editor.value.toLowerCase();
-      const needle = findCaseSensitive ? term : term.toLowerCase();
-      let pos = 0;
-      while (true) {
-        const idx = hay.indexOf(needle, pos);
-        if (idx === -1) break;
-        findMatches.push({ start: idx, end: idx + term.length });
-        pos = idx + Math.max(1, term.length);
-      }
-      if (findMatches.length === 0) {
-        currentMatchIdx = -1;
-        findCounter.textContent = '0/0';
-      } else if (!keepSelection) {
-        currentMatchIdx = 0;
-        focusFindMatch(0);
+    window.onload = () => {
+      if (!PIN) {
+        document.getElementById('pinScreen').classList.remove('hidden');
       } else {
-        if (currentMatchIdx >= findMatches.length) currentMatchIdx = 0;
-        findCounter.textContent = `${currentMatchIdx + 1}/${findMatches.length}`;
+        carregarDados();
       }
-    }
-
-    function focusFindMatch(idx) {
-      if (findMatches.length === 0) return;
-      currentMatchIdx = (idx + findMatches.length) % findMatches.length;
-      const m = findMatches[currentMatchIdx];
-      findCounter.textContent = `${currentMatchIdx + 1}/${findMatches.length}`;
-      editor.focus();
-      editor.setSelectionRange(m.start, m.end);
-      const linesBefore = editor.value.slice(0, m.start).split('\n').length - 1;
-      editor.scrollTop = Math.max(0, linesBefore * currentFontSize * 1.55 - 40);
-      updateCursorStats();
-    }
-
-    document.getElementById('btnToggleFind').addEventListener('click', () => {
-      const wasHidden = findBar.classList.contains('hidden');
-      findBar.classList.toggle('hidden');
-      if (wasHidden) {
-        const sel = editor.value.slice(editor.selectionStart, editor.selectionEnd).trim();
-        if (sel && !sel.includes('\n')) inputFind.value = sel;
-        inputFind.focus();
-        computeFindMatches(false);
-      }
-    });
-
-    document.getElementById('btnCloseFind').addEventListener('click', () => {
-      findBar.classList.add('hidden');
-    });
-
-    inputFind.addEventListener('input', () => computeFindMatches(false));
-
-    btnFindCase.addEventListener('click', () => {
-      findCaseSensitive = !findCaseSensitive;
-      btnFindCase.classList.toggle('bg-indigo-700', findCaseSensitive);
-      btnFindCase.classList.toggle('text-white', findCaseSensitive);
-      computeFindMatches(false);
-    });
-
-    document.getElementById('btnFindNext').addEventListener('click', () => {
-      if (findMatches.length === 0) return computeFindMatches(false);
-      focusFindMatch(currentMatchIdx + 1);
-    });
-
-    document.getElementById('btnFindPrev').addEventListener('click', () => {
-      if (findMatches.length === 0) return computeFindMatches(false);
-      focusFindMatch(currentMatchIdx - 1);
-    });
-
-    document.getElementById('btnReplaceOne').addEventListener('click', () => {
-      const term = inputFind.value;
-      const rep = inputReplace.value;
-      if (!term) return;
-      if (findMatches.length === 0) return showToast('Nenhum resultado para substituir.');
-      const start = editor.selectionStart;
-      const end = editor.selectionEnd;
-      const selected = editor.value.slice(start, end);
-      const matchesSelected = findCaseSensitive ? (selected === term) : (selected.toLowerCase() === term.toLowerCase());
-      if (matchesSelected) {
-        pushUndo();
-        editor.value = editor.value.slice(0, start) + rep + editor.value.slice(end);
-        editor.setSelectionRange(start, start + rep.length);
-        persistDraft();
-        refreshFunctionsList();
-        updateCursorStats();
-        computeFindMatches(false);
-        showToast('Substituído!');
-      } else {
-        focusFindMatch(currentMatchIdx >= 0 ? currentMatchIdx : 0);
-      }
-    });
-
-    document.getElementById('btnReplaceAll').addEventListener('click', () => {
-      const term = inputFind.value;
-      const rep = inputReplace.value;
-      if (!term) return;
-      computeFindMatches(true);
-      if (findMatches.length === 0) return showToast('Nenhum resultado encontrado.');
-      pushUndo();
-      const count = findMatches.length;
-      const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-      const rx = new RegExp(escaped, findCaseSensitive ? 'g' : 'gi');
-      editor.value = editor.value.replace(rx, rep);
-      persistDraft();
-      refreshFunctionsList();
-      updateCursorStats();
-      computeFindMatches(true);
-      showToast(`${count} ocorrência(s) substituída(s)!`);
-    });
-
-    // Adicionar Função
-    document.getElementById('btnOpenAddFunc').addEventListener('click', () => {
-      document.getElementById('addFuncName').value = '';
-      document.getElementById('addFuncBody').value = '';
-      document.getElementById('modalAddFunc').classList.remove('hidden');
-    });
-    document.getElementById('btnCloseAddFunc').addEventListener('click', () => {
-      document.getElementById('modalAddFunc').classList.add('hidden');
-    });
-
-    document.getElementById('btnConfirmAddFunc').addEventListener('click', () => {
-      const tpl = document.getElementById('addFuncTemplate').value;
-      const rawName = document.getElementById('addFuncName').value.trim().replace(/[^A-Za-z0-9_$]/g, '');
-      const body = document.getElementById('addFuncBody').value || "  return jsonOut_({ status: 'success' });";
-      if (!rawName) return showToast('Informe um nome válido para a função.');
-
-      pushUndo();
-      let code = editor.value;
-      const fnName = tpl === 'helper' ? rawName : ('handle_' + rawName);
-      const newFnBlock = `\n\nfunction ${fnName}(ss, data) {\n${body}\n}\n`;
-
-      if (tpl === 'post_route') {
-        const marker = "var action = contents.action || 'save_business';";
-        const routeSnippet = `${marker}\n    if (action === '${rawName}') {\n      return ${fnName}(ss, data);\n    }`;
-        if (code.includes(marker)) code = code.replace(marker, routeSnippet);
-      } else if (tpl === 'get_route') {
-        const marker = 'function doGet(e) {';
-        const routeSnippet = `${marker}\n  if (e && e.parameter && e.parameter.action === '${rawName}') {\n    return ${fnName}(null, e.parameter);\n  }`;
-        if (code.includes(marker)) code = code.replace(marker, routeSnippet);
-      }
-
-      code += newFnBlock;
-      editor.value = code;
-      persistDraft();
-      refreshFunctionsList();
-      updateCursorStats();
-      document.getElementById('modalAddFunc').classList.add('hidden');
-      showToast(`Função ${fnName}() adicionada!`);
-    });
-
-    // Remover Função
-    document.getElementById('btnRemoveFunc').addEventListener('click', () => {
-      const fn = findFunctionAtCursor();
-      if (!fn) return showToast('Coloque o cursor dentro da função que deseja remover.');
-      pendingRemoveBounds = fn;
-      document.getElementById('txtRemoveFuncName').textContent = `Tem certeza que deseja remover a função "${fn.name}()" do código?`;
-      document.getElementById('modalConfirmRemove').classList.remove('hidden');
-    });
-
-    document.getElementById('btnCancelRemove').addEventListener('click', () => {
-      pendingRemoveBounds = null;
-      document.getElementById('modalConfirmRemove').classList.add('hidden');
-    });
-
-    document.getElementById('btnConfirmRemove').addEventListener('click', () => {
-      if (!pendingRemoveBounds) return;
-      pushUndo();
-      const { start, end, name } = pendingRemoveBounds;
-      editor.value = (editor.value.slice(0, start) + editor.value.slice(end)).replace(/\n{3,}/g, '\n\n');
-      pendingRemoveBounds = null;
-      persistDraft();
-      refreshFunctionsList();
-      updateCursorStats();
-      document.getElementById('modalConfirmRemove').classList.add('hidden');
-      showToast(`Função ${name}() removida!`);
-    });
-
-    // Importar e Exportar local
-    document.getElementById('fileImport').addEventListener('change', (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        pushUndo();
-        projectFiles[currentFileIndex].name = file.name;
-        editor.value = ev.target.result || '';
-        persistDraft();
-        renderFileSelector();
-        refreshFunctionsList();
-        updateCursorStats();
-        showToast(`Arquivo ${file.name} carregado!`);
-      };
-      reader.readAsText(file);
-    });
-
-    document.getElementById('btnDownloadFile').addEventListener('click', () => {
-      const f = projectFiles[currentFileIndex];
-      const blob = new Blob([editor.value], { type: 'text/plain;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = f.name.endsWith('.gs') || f.name.endsWith('.json') ? f.name : (f.name + '.gs');
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-      showToast('Arquivo .gs baixado!');
-    });
-
-    // Nuvem (Google Apps Script API via OAuth2 no navegador)
-    document.getElementById('btnOpenCloud').addEventListener('click', () => {
-      document.getElementById('modalCloud').classList.remove('hidden');
-    });
-    document.getElementById('btnCloseCloud').addEventListener('click', () => {
-      document.getElementById('modalCloud').classList.add('hidden');
-    });
-
-    function ensureGoogleAuth(clientId, onSuccess) {
-      if (accessToken) return onSuccess(accessToken);
-      const loadAndAuth = () => {
-        try {
-          const tokenClient = window.google.accounts.oauth2.initTokenClient({
-            client_id: clientId,
-            scope: 'https://www.googleapis.com/auth/script.projects https://www.googleapis.com/auth/script.deployments https://www.googleapis.com/auth/drive.metadata.readonly',
-            callback: (resp) => {
-              if (resp && resp.access_token) {
-                accessToken = resp.access_token;
-                try {
-                  localStorage.setItem('vitrine_gs_token', accessToken);
-                  localStorage.setItem('vitrine_gs_token_exp', String(Date.now() + 50 * 60 * 1000));
-                } catch (e) {}
-                onSuccess(accessToken);
-              } else {
-                showToast('Falha na autenticação Google.');
-              }
-            }
-          });
-          tokenClient.requestAccessToken();
-        } catch (err) {
-          showToast('Erro ao inicializar login Google.');
-        }
-      };
-
-      if (window.google && window.google.accounts && window.google.accounts.oauth2) {
-        loadAndAuth();
-      } else {
-        const s = document.createElement('script');
-        s.src = 'https://accounts.google.com/gsi/client';
-        s.onload = loadAndAuth;
-        s.onerror = () => showToast('Não foi possível carregar login Google.');
-        document.head.appendChild(s);
-      }
-    }
-
-    function getEffectiveClientId() {
-      const typed = document.getElementById('inputClientId').value.trim();
-      if (typed) {
-        globalClientId = typed;
-        try { localStorage.setItem('vitrine_gs_global_cid', globalClientId); } catch (e) {}
-      }
-      return globalClientId || projects.find(pr => pr.clientId)?.clientId || '';
-    }
-
-    function saveCloudConfig() {
-      const name = document.getElementById('inputProjectName').value.trim() || projects[currentProjectIndex].name;
-      const sid = document.getElementById('inputScriptId').value.trim();
-      const cid = getEffectiveClientId();
-      projects[currentProjectIndex].name = name;
-      projects[currentProjectIndex].scriptId = sid;
-      projects[currentProjectIndex].clientId = cid;
-      persistDraft();
-      renderProjectSelector();
-      return { sid, cid };
-    }
-
-    document.getElementById('btnAddAndPullProject').addEventListener('click', () => {
-      const name = document.getElementById('inputProjectName').value.trim();
-      const sid = document.getElementById('inputScriptId').value.trim();
-      const cid = getEffectiveClientId();
-      if (!name || !sid) return showToast('Preencha o Nome e o Script ID.');
-
-      let idx = projects.findIndex(pr => pr.scriptId === sid);
-      if (idx === -1) {
-        if (!projects[currentProjectIndex].scriptId && projects[currentProjectIndex].name === 'Outro Projeto GS') {
-          idx = currentProjectIndex;
-          projects[idx].name = name;
-          projects[idx].scriptId = sid;
-          projects[idx].clientId = cid;
-        } else {
-          projects.push({
-            id: 'proj_' + Date.now(),
-            name,
-            scriptId: sid,
-            clientId: cid,
-            files: [{ name: 'Código.gs', type: 'SERVER_JS', source: '// Puxando código...' }]
-          });
-          idx = projects.length - 1;
-        }
-      } else {
-        projects[idx].name = name;
-        projects[idx].clientId = cid;
-      }
-
-      currentProjectIndex = idx;
-      projectFiles = projects[idx].files;
-      persistDraft();
-      renderProjectSelector();
-      renderFileSelector();
-
-      if (!cid) return showToast('Projeto salvo! Informe o Client ID acima para puxar da nuvem.');
-      ensureGoogleAuth(cid, (tok) => loadProjectFromCloud(sid, tok, true));
-    });
-
-    document.getElementById('btnDeleteProject').addEventListener('click', () => {
-      if (projects.length <= 1) return showToast('Mantenha pelo menos 1 projeto.');
-      const removedName = projects[currentProjectIndex].name;
-      projects.splice(currentProjectIndex, 1);
-      switchProject(0);
-      showToast(`Projeto "${removedName}" removido.`);
-    });
-
-    document.getElementById('btnSyncDriveProjects').addEventListener('click', () => {
-      const cid = getEffectiveClientId();
-      if (!cid) return showToast('Cole seu Client ID do Google primeiro.');
-      ensureGoogleAuth(cid, async (token) => {
-        try {
-          statusSubtitle.textContent = 'Buscando projetos no Google...';
-          const q = encodeURIComponent("mimeType='application/vnd.google-apps.script' and trashed=false");
-          const url = `https://script.googleapis.com/v1/processes?pageSize=1`; // dummy unused
-          const driveUrl = `https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name,modifiedTime)&orderBy=modifiedTime desc&pageSize=30`;
-          const res = await fetch(driveUrl, { headers: { Authorization: `Bearer ${token}` } });
-          const data = await res.json();
-          if ((res.status === 401 || res.status === 403)) {
-            clearCachedToken();
-            return showToast(data.error?.message || 'Permissão negada ao Drive.');
-          }
-          if (data.files && data.files.length > 0) {
-            let added = 0;
-            for (const f of data.files) {
-              let existing = projects.find(pr => pr.scriptId === f.id);
-              if (!existing) {
-                existing = {
-                  id: 'proj_' + f.id,
-                  name: f.name,
-                  scriptId: f.id,
-                  clientId: cid,
-                  files: [{ name: 'Código.gs', type: 'SERVER_JS', source: '// Carregando...' }]
-                };
-                projects.push(existing);
-                added++;
-              }
-              try {
-                const cRes = await fetch(`https://script.googleapis.com/v1/projects/${encodeURIComponent(f.id)}/content`, {
-                  headers: { Authorization: `Bearer ${token}` }
-                });
-                const cData = await cRes.json();
-                if (cData.files && cData.files.length > 0) {
-                  existing.files = cData.files;
-                  existing.syncedOnce = true;
-                }
-              } catch (e) {}
-            }
-            // Se o primeiro projeto ainda for o placeholder vazio, pula para o primeiro projeto real puxado
-            if (!projects[currentProjectIndex].scriptId) {
-              const firstReal = projects.findIndex(pr => pr.scriptId);
-              if (firstReal !== -1) currentProjectIndex = firstReal;
-            }
-            persistDraft();
-            renderProjectSelector();
-            projectFiles = projects[currentProjectIndex].files;
-            renderFileSelector();
-            editor.value = projectFiles[0]?.source || '';
-            refreshFunctionsList();
-            updateCursorStats();
-            document.getElementById('modalCloud').classList.add('hidden');
-            showToast(added > 0 ? `${added} projeto(s) puxado(s) com código real!` : 'Projetos sincronizados!');
-          } else {
-            showToast(data.error?.message || 'Nenhum projeto avulso encontrado no Drive.');
-          }
-        } catch (err) {
-          showToast('Erro ao buscar projetos no Google Drive.');
-        }
-      });
-    });
-
-    async function pushToAppsScriptCloud() {
-      const sid = projects[currentProjectIndex]?.scriptId;
-      const cid = getEffectiveClientId();
-      if (!sid || !cid) {
-        persistDraft();
-        await copyTextFallback(editor.value);
-        showToast('Salvo no aparelho e copiado! (Configure o Script ID em ⚙ Projetos para salvar na nuvem)');
-        return;
-      }
-      persistDraft();
-      ensureGoogleAuth(cid, async (token) => {
-        try {
-          statusSubtitle.textContent = 'Salvando na nuvem...';
-          const res = await fetch(`https://script.googleapis.com/v1/projects/${encodeURIComponent(sid)}/content`, {
-            method: 'PUT',
-            headers: {
-              Authorization: `Bearer ${token}`,
-              'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({ files: projectFiles })
-          });
-          const data = await res.json();
-          if (data.files) {
-            statusSubtitle.textContent = 'Salvo na nuvem agora';
-            showToast('Código salvo direto no Google Apps Script!');
-          } else {
-            const errMsg = data.error?.message || 'Erro ao salvar na nuvem.';
-            statusSubtitle.textContent = 'Erro: ' + errMsg;
-            showToast(errMsg);
-          }
-        } catch (e) {
-          showToast('Erro de conexão ao salvar na nuvem.');
-        }
-      });
-    }
-
-    async function deployToAppsScriptCloud() {
-      const sid = projects[currentProjectIndex]?.scriptId;
-      const cid = getEffectiveClientId();
-      if (!sid || !cid) {
-        document.getElementById('modalCloud').classList.remove('hidden');
-        return showToast('Informe Client ID e Script ID em ⚙ Projetos.');
-      }
-      persistDraft();
-      ensureGoogleAuth(cid, async (token) => {
-        try {
-          statusSubtitle.textContent = '1/3 Salvando código...';
-          const saveRes = await fetch(`https://script.googleapis.com/v1/projects/${encodeURIComponent(sid)}/content`, {
-            method: 'PUT',
-            headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-            body: JSON.stringify({ files: projectFiles })
-          });
-          const saveData = await saveRes.json();
-          if (!saveData.files) return showToast(saveData.error?.message || 'Erro ao salvar código.');
-
-          statusSubtitle.textContent = '2/3 Criando nova versão...';
-          const verRes = await fetch(`https://script.googleapis.com/v1/projects/${encodeURIComponent(sid)}/versions`, {
-            method: 'POST',
-            headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-            body: JSON.stringify({ description: 'Atualização via Editor GS Mobile' })
-          });
-          const verData = await verRes.json();
-          if (!verData.versionNumber) return showToast(verData.error?.message || 'Erro ao gerar versão.');
-
-          statusSubtitle.textContent = '3/3 Atualizando implantação...';
-          const listRes = await fetch(`https://script.googleapis.com/v1/projects/${encodeURIComponent(sid)}/deployments`, {
-            headers: { Authorization: `Bearer ${token}` }
-          });
-          const listData = await listRes.json();
-          const deployments = listData.deployments || [];
-          const targetDep = deployments.find(d => d.deploymentConfig && d.deploymentConfig.versionNumber && !String(d.deploymentId).startsWith('AKfycb_HEAD'))
-            || deployments.find(d => d.deploymentConfig && d.deploymentConfig.versionNumber);
-
-          let depRes;
-          if (targetDep) {
-            depRes = await fetch(`https://script.googleapis.com/v1/projects/${encodeURIComponent(sid)}/deployments/${encodeURIComponent(targetDep.deploymentId)}`, {
-              method: 'PUT',
-              headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                deploymentConfig: {
-                  versionNumber: verData.versionNumber,
-                  manifestFileName: 'appsscript',
-                  description: 'Implantado via Editor GS Mobile (v' + verData.versionNumber + ')'
-                }
-              })
-            });
-          } else {
-            depRes = await fetch(`https://script.googleapis.com/v1/projects/${encodeURIComponent(sid)}/deployments`, {
-              method: 'POST',
-              headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                versionNumber: verData.versionNumber,
-                manifestFileName: 'appsscript',
-                description: 'Implantado via Editor GS Mobile (v' + verData.versionNumber + ')'
-              })
-            });
-          }
-          const depData = await depRes.json();
-          if (depData.deploymentId) {
-            statusSubtitle.textContent = `Implantado na v${verData.versionNumber}!`;
-            showToast(`🚀 Implantado na versão ${verData.versionNumber} mantendo a mesma URL!`);
-          } else {
-            showToast(depData.error?.message || 'Erro ao atualizar implantação.');
-          }
-        } catch (err) {
-          showToast('Erro de conexão durante a implantação.');
-        }
-      });
-    }
-
-    document.getElementById('btnDeployWebApp').addEventListener('click', deployToAppsScriptCloud);
-    document.getElementById('btnSaveCloudOrCopy').addEventListener('click', pushToAppsScriptCloud);
-
-    const lineNumbers = document.getElementById('lineNumbers');
-    let wordWrapOn = false;
-
-    function updateLineNumbers() {
-      const count = editor.value.split('\n').length;
-      let lines = '';
-      for (let i = 1; i <= count; i++) lines += i + '\n';
-      lineNumbers.textContent = lines;
-      lineNumbers.scrollTop = editor.scrollTop;
-    }
-
-    editor.addEventListener('scroll', () => {
-      lineNumbers.scrollTop = editor.scrollTop;
-    });
-
-    const origUpdateStats = updateCursorStats;
-    updateCursorStats = function() {
-      origUpdateStats();
-      updateLineNumbers();
     };
 
-    // Auto-indentação ao pressionar Enter (igual ao editor do PC)
-    editor.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') {
-        const start = editor.selectionStart;
-        const end = editor.selectionEnd;
-        const before = editor.value.slice(0, start);
-        const lastLine = before.split('\n').pop() || '';
-        const indentMatch = lastLine.match(/^[ \t]*/);
-        let indent = indentMatch ? indentMatch[0] : '';
-        if (lastLine.trim().endsWith('{')) indent += '  ';
-        if (indent) {
-          e.preventDefault();
-          pushUndo();
-          editor.value = before + '\n' + indent + editor.value.slice(end);
-          const newPos = start + 1 + indent.length;
-          editor.setSelectionRange(newPos, newPos);
-          persistDraft();
-          updateCursorStats();
-        }
-      } else if (e.key === 'Tab') {
-        e.preventDefault();
-        pushUndo();
-        const start = editor.selectionStart;
-        const end = editor.selectionEnd;
-        editor.value = editor.value.slice(0, start) + '  ' + editor.value.slice(end);
-        editor.setSelectionRange(start + 2, start + 2);
-        persistDraft();
-        updateCursorStats();
-      }
-    });
-
-    // Barra de símbolos rápidos
-    document.querySelectorAll('.sym-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const sym = btn.getAttribute('data-sym') || '';
-        const offset = Number(btn.getAttribute('data-offset') || sym.length);
-        pushUndo();
-        const start = editor.selectionStart;
-        const end = editor.selectionEnd;
-        editor.value = editor.value.slice(0, start) + sym + editor.value.slice(end);
-        editor.focus();
-        editor.setSelectionRange(start + offset, start + offset);
-        persistDraft();
-        refreshFunctionsList();
-        updateCursorStats();
-      });
-    });
-
-    // Quebra de linha (Wrap)
-    document.getElementById('btnToggleWrap').addEventListener('click', (e) => {
-      wordWrapOn = !wordWrapOn;
-      editor.wrap = wordWrapOn ? 'soft' : 'off';
-      e.target.classList.toggle('bg-indigo-700', wordWrapOn);
-      e.target.classList.toggle('text-white', wordWrapOn);
-      showToast(wordWrapOn ? 'Quebra de linha ativada' : 'Quebra de linha desativada');
-    });
-
-    // Verificador de Sintaxe antes de salvar
-    document.getElementById('btnCheckSyntax').addEventListener('click', () => {
-      try {
-        new Function(editor.value);
-        showToast('✅ Sintaxe válida! Nenhum erro encontrado.');
-      } catch (err) {
-        showToast('⚠️ Erro de sintaxe: ' + err.message);
-      }
-    });
-
-    // Ir para linha
-    function jumpToLine(lineNum) {
-      const lines = editor.value.split('\n');
-      const target = Math.max(1, Math.min(lines.length, Number(lineNum) || 1));
-      let pos = 0;
-      for (let i = 0; i < target - 1; i++) pos += lines[i].length + 1;
-      editor.focus();
-      editor.setSelectionRange(pos, pos);
-      editor.scrollTop = Math.max(0, (target - 1) * currentFontSize * 1.55 - 40);
-      updateCursorStats();
-      showToast(`Linha ${target}`);
+    function entrarComPin() {
+      const val = document.getElementById('pinInput').value.trim();
+      if (!val) return toast('Digite o PIN');
+      PIN = val;
+      localStorage.setItem("instacrm_pin", PIN);
+      document.getElementById('pinScreen').classList.add('hidden');
+      carregarDados();
     }
 
-    document.getElementById('btnOpenGoToLine').addEventListener('click', () => {
-      document.getElementById('inputGoToLine').value = '';
-      document.getElementById('modalGoToLine').classList.remove('hidden');
-      document.getElementById('inputGoToLine').focus();
-    });
-    document.getElementById('btnCloseGoToLine').addEventListener('click', () => {
-      document.getElementById('modalGoToLine').classList.add('hidden');
-    });
-    document.getElementById('btnConfirmGoToLine').addEventListener('click', () => {
-      const val = document.getElementById('inputGoToLine').value;
-      document.getElementById('modalGoToLine').classList.add('hidden');
-      jumpToLine(val);
-    });
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.style.display = 'block';
+      setTimeout(() => { el.style.display = 'none'; }, 3200);
+    }
 
-    // Sincronizar fonte da numeração de linhas com A+/A-
-    document.getElementById('btnFontPlus').addEventListener('click', () => {
-      lineNumbers.style.fontSize = currentFontSize + 'px';
-    });
-    document.getElementById('btnFontMinus').addEventListener('click', () => {
-      lineNumbers.style.fontSize = currentFontSize + 'px';
-    });
+    async function chamarApi(payload) {
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ ...payload, pin: PIN })
+      });
+      const json = await res.json();
+      if (!json.ok) {
+        if (String(json.error || '').includes('PIN')) {
+          localStorage.removeItem("instacrm_pin");
+          document.getElementById('pinScreen').classList.remove('hidden');
+        }
+        throw new Error(json.error || 'Erro na API');
+      }
+      return json.data;
+    }
 
-    loadSavedDraft();
-    updateLineNumbers();
+    function lerComoBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const result = String(reader.result || '');
+          const base64 = result.includes(',') ? result.split(',')[1] : result;
+          resolve(base64);
+        };
+        reader.onerror = () => reject(new Error('Falha ao ler arquivo ' + file.name));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function enviarArquivos(files) {
+      if (!files || files.length === 0) return;
+      const btn = document.getElementById('btnUpload');
+      const urlField = document.getElementById('fUrl');
+      const urlsExistentes = (urlField.value || '').split(/[\n,]+/).map(u => u.trim()).filter(Boolean);
+
+      btn.disabled = true;
+      try {
+        for (let i = 0; i < files.length; i++) {
+          const file = files[i];
+          if (file.size > 20 * 1024 * 1024) {
+            throw new Error(`"${file.name}" passa de 20 MB. Comprima antes de enviar.`);
+          }
+          btn.textContent = `⏳ Enviando ${i + 1} de ${files.length}...`;
+          const base64 = await lerComoBase64(file);
+          const data = await chamarApi({
+            action: 'upload',
+            file: { name: file.name, mimeType: file.type, base64: base64 }
+          });
+          if (data && data.url) {
+            urlsExistentes.push(data.url);
+            urlField.value = urlsExistentes.join('\n');
+            atualizarPreviewMidia();
+          }
+        }
+        toast(`${files.length} arquivo(s) enviado(s) para GitHub e Drive!`);
+      } catch (err) {
+        toast('Erro no upload: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '📤 Enviar Imagem(ns) ou Vídeo do Aparelho';
+        document.getElementById('fUpload').value = '';
+      }
+    }
+
+    async function carregarDados() {
+      try {
+        toast('Sincronizando planilha...');
+        const res = await fetch(`${API_URL}?pin=${encodeURIComponent(PIN)}`);
+        const json = await res.json();
+        if (!json.ok) {
+          if (String(json.error || '').includes('PIN')) {
+            localStorage.removeItem("instacrm_pin");
+            document.getElementById('pinScreen').classList.remove('hidden');
+          }
+          throw new Error(json.error || 'Erro ao carregar');
+        }
+        STATE = json.data;
+        renderizarDashboard();
+        renderizarPosts();
+      } catch (err) {
+        toast('Erro: ' + err.message);
+      }
+    }
+
+    async function rodarAutomacao() {
+      try {
+        toast('Executando Gemini / Cloudflare / Instagram...');
+        STATE = await chamarApi({ action: 'process' });
+        renderizarDashboard();
+        renderizarPosts();
+        toast('Processamento concluído!');
+      } catch (err) {
+        toast('Erro: ' + err.message);
+      }
+    }
+
+    function mudarAba(aba) {
+      document.getElementById('tab-dashboard').classList.toggle('hidden', aba !== 'dashboard');
+      document.getElementById('tab-posts').classList.toggle('hidden', aba !== 'posts');
+      document.getElementById('nav-dashboard').classList.toggle('active', aba === 'dashboard');
+      document.getElementById('nav-posts').classList.toggle('active', aba === 'posts');
+    }
+
+    function irParaPosts(filtro) {
+      FILTRO_ATUAL = filtro;
+      document.querySelectorAll('#filterChips .chip').forEach(c => {
+        c.classList.toggle('active', c.textContent.toUpperCase().includes(filtro) || (filtro === 'TODOS' && c.textContent === 'Todos'));
+      });
+      mudarAba('posts');
+      renderizarPosts();
+    }
+
+    function setFiltro(filtro, el) {
+      FILTRO_ATUAL = filtro;
+      document.querySelectorAll('#filterChips .chip').forEach(c => c.classList.remove('active'));
+      el.classList.add('active');
+      renderizarPosts();
+    }
+
+    function renderizarDashboard() {
+      const s = STATE.stats;
+      document.getElementById('heroTotal').textContent = s.total || 0;
+      const taxa = s.total ? Math.round((s.publicado / s.total) * 100) : 0;
+      document.getElementById('heroRate').textContent = taxa + '%';
+
+      document.getElementById('kpiRevisar').textContent = s.revisar || 0;
+      document.getElementById('kpiAgendado').textContent = s.agendado || 0;
+      document.getElementById('kpiPublicado').textContent = s.publicado || 0;
+      document.getElementById('kpiErro').textContent = s.erro || 0;
+
+      const ctx1 = document.getElementById('chartStatus').getContext('2d');
+      if (chartStatusInst) chartStatusInst.destroy();
+      chartStatusInst = new Chart(ctx1, {
+        type: 'doughnut',
+        data: {
+          labels: ['Gerar', 'Revisar', 'Agendado', 'Publicado', 'Erro'],
+          datasets: [{
+            data: [s.gerar, s.revisar, s.agendado, s.publicado, s.erro],
+            backgroundColor: ['#0EA5E9', '#F59E0B', '#6C3BF5', '#10B981', '#EF4444'],
+            borderWidth: 0
+          }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false, cutout: '66%',
+          plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11 } } } }
+        }
+      });
+
+      const ctx2 = document.getElementById('chartTipo').getContext('2d');
+      if (chartTipoInst) chartTipoInst.destroy();
+      chartTipoInst = new Chart(ctx2, {
+        type: 'bar',
+        data: {
+          labels: ['Imagem', 'Carrossel', 'Reels', 'Texto'],
+          datasets: [{
+            label: 'Posts',
+            data: [s.porTipo.IMAGEM, s.porTipo.CARROSSEL, s.porTipo.REELS, s.porTipo.TEXTO],
+            backgroundColor: ['#6C3BF5', '#8B5CF6', '#EC4899', '#94A3B8'],
+            borderRadius: 8
+          }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+        }
+      });
+
+      const prox = STATE.posts.filter(p => p.status === 'AGENDADO' || p.status === 'REVISAR').slice(0, 4);
+      const container = document.getElementById('proximosList');
+      container.innerHTML = prox.length
+        ? prox.map(p => criarHtmlCard(p)).join('')
+        : '<div style="color:var(--muted);font-size:13px">Nenhum post pendente de revisão ou agendamento.</div>';
+    }
+
+    function renderizarPosts() {
+      const q = (document.getElementById('searchInput').value || '').toLowerCase();
+      const lista = STATE.posts.filter(p => {
+        const st = p.status.toUpperCase();
+        const matchFiltro =
+          FILTRO_ATUAL === 'TODOS' ||
+          (FILTRO_ATUAL === 'ERRO' ? st.startsWith('ERRO') : st === FILTRO_ATUAL);
+        const matchBusca = !q || p.tema.toLowerCase().includes(q) || p.legenda.toLowerCase().includes(q);
+        return matchFiltro && matchBusca;
+      });
+
+      const el = document.getElementById('postsList');
+      el.innerHTML = lista.length
+        ? lista.map(p => criarHtmlCard(p)).join('')
+        : '<div class="card" style="text-align:center;color:var(--muted)">Nenhum conteúdo encontrado neste filtro.</div>';
+    }
+
+    function criarHtmlCard(p) {
+      const stClass = p.status.toUpperCase().startsWith('ERRO') ? 'ERRO' : p.status.toUpperCase();
+      const urls = (p.urlImagem || '').split(/[\n,]+/).map(u => u.trim()).filter(Boolean);
+      let thumb = '📝';
+      if (urls.length > 0) {
+        if (/\.(mp4|mov)(\?.*)?$/i.test(urls[0])) {
+          thumb = '🎬<span class="thumb-badge">MP4</span>';
+        } else {
+          const extra = urls.length > 1 ? `<span class="thumb-badge">+${urls.length - 1}</span>` : '';
+          thumb = `<img src="${urls[0]}" alt="" />${extra}`;
+        }
+      } else if (p.tipo === 'REELS') {
+        thumb = '🎥';
+      }
+
+      const btnAprovar = p.status === 'REVISAR'
+        ? `<button class="quick-approve" onclick="aprovarRapido(event, ${p.linha})">✓ Aprovar e Agendar</button>`
+        : '';
+
+      return `
+        <div class="post-card" onclick="abrirModal(${p.linha})">
+          <div class="post-thumb">${thumb}</div>
+          <div class="post-body">
+            <div class="post-meta">
+              <span class="badge b-${stClass}">${stClass}</span>
+              <span class="badge b-tipo">${p.tipo}</span>
+              <span class="post-date">${p.dataBr || 'Sem data'}</span>
+            </div>
+            <div class="post-title">${escapeHtml(p.tema || 'Sem tema')}</div>
+            <div class="post-caption">${escapeHtml(p.legenda || p.status)}</div>
+            ${btnAprovar}
+          </div>
+        </div>
+      `;
+    }
+
+    async function aprovarRapido(ev, linha) {
+      ev.stopPropagation();
+      const post = STATE.posts.find(p => p.linha === linha);
+      if (!post) return;
+      try {
+        toast('Aprovando post...');
+        STATE = await chamarApi({ action: 'save', post: { ...post, status: 'AGENDADO' } });
+        renderizarDashboard();
+        renderizarPosts();
+        toast('Post movido para AGENDADO!');
+      } catch (err) {
+        toast('Erro: ' + err.message);
+      }
+    }
+
+    function abrirNovoPost() {
+      POST_EDIT = { linha: null, dataIso: '', tema: '', urlImagem: '', legenda: '', status: 'GERAR', tipo: 'IMAGEM', promptFlow: '' };
+      document.getElementById('modalTitle').textContent = 'Novo Conteúdo';
+      document.getElementById('btnExcluir').classList.add('hidden');
+      preencherModal(POST_EDIT);
+      document.getElementById('modalBg').classList.add('open');
+    }
+
+    function abrirModal(linha) {
+      const post = STATE.posts.find(p => p.linha === linha);
+      if (!post) return;
+      POST_EDIT = { ...post };
+      document.getElementById('modalTitle').textContent = `Post • Linha ${linha}`;
+      document.getElementById('btnExcluir').classList.remove('hidden');
+      preencherModal(POST_EDIT);
+      document.getElementById('modalBg').classList.add('open');
+    }
+
+    function preencherModal(p) {
+      document.getElementById('fData').value = p.dataIso || '';
+      document.getElementById('fTipo').value = p.tipo || 'IMAGEM';
+      document.getElementById('fTema').value = p.tema || '';
+      document.getElementById('fLegenda').value = p.legenda || '';
+      document.getElementById('fUrl').value = p.urlImagem || '';
+      document.getElementById('fFlow').value = p.promptFlow || '';
+      selecionarStatus(p.status.toUpperCase().startsWith('ERRO') ? 'REVISAR' : p.status);
+      atualizarContador();
+      atualizarContadorTema();
+      atualizarPreviewMidia();
+    }
+
+    function atualizarPreviewMidia() {
+      const urls = (document.getElementById('fUrl').value || '').split(/[\n,]+/).map(u => u.trim()).filter(Boolean);
+      const preview = document.getElementById('mediaPreview');
+      preview.innerHTML = urls.map(u => {
+        if (/\.(mp4|mov)(\?.*)?$/i.test(u)) {
+          return `<video src="${u}" controls playsinline></video>`;
+        }
+        return `<img src="${u}" alt="Preview" />`;
+      }).join('');
+    }
+
+    function selecionarStatus(st) {
+      STATUS_SEL = st;
+      document.querySelectorAll('#statusPills .status-pill').forEach(el => {
+        el.classList.toggle('selected', el.textContent === st);
+      });
+    }
+
+    function atualizarContador() {
+      const len = (document.getElementById('fLegenda').value || '').length;
+      document.getElementById('charCount').textContent = `${len} chars`;
+    }
+
+    function atualizarContadorTema() {
+      const el = document.getElementById('fTema');
+      const len = (el.value || '').length;
+      document.getElementById('temaCount').textContent = `${len} chars • sem limite`;
+      el.style.height = 'auto';
+      el.style.height = Math.max(110, el.scrollHeight) + 'px';
+    }
+
+    function copiarFlow() {
+      const txt = document.getElementById('fFlow').value;
+      if (!txt) return toast('Nenhum prompt gerado ainda.');
+      navigator.clipboard.writeText(txt);
+      toast('Prompt do Google Flow copiado!');
+    }
+
+    async function salvarPost() {
+      const payload = {
+        linha: POST_EDIT ? POST_EDIT.linha : null,
+        dataIso: document.getElementById('fData').value,
+        tipo: document.getElementById('fTipo').value,
+        tema: document.getElementById('fTema').value,
+        legenda: document.getElementById('fLegenda').value,
+        urlImagem: document.getElementById('fUrl').value,
+        promptFlow: document.getElementById('fFlow').value,
+        status: STATUS_SEL
+      };
+      try {
+        toast('Salvando na planilha...');
+        STATE = await chamarApi({ action: 'save', post: payload });
+        renderizarDashboard();
+        renderizarPosts();
+        fecharModal();
+        toast('Salvo com sucesso!');
+      } catch (err) {
+        toast('Erro: ' + err.message);
+      }
+    }
+
+    async function excluirPost() {
+      if (!POST_EDIT || !POST_EDIT.linha) return;
+      if (!confirm('Deseja excluir esta linha da planilha?')) return;
+      try {
+        toast('Excluindo...');
+        STATE = await chamarApi({ action: 'delete', linha: POST_EDIT.linha });
+        renderizarDashboard();
+        renderizarPosts();
+        fecharModal();
+        toast('Post excluído!');
+      } catch (err) {
+        toast('Erro: ' + err.message);
+      }
+    }
+
+    function fecharModal() { document.getElementById('modalBg').classList.remove('open'); }
+    function fecharSeFora(e) { if (e.target.id === 'modalBg') fecharModal(); }
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
   </script>
 </body>
 </html>
