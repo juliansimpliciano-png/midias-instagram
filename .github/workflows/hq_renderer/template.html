@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Bangers&family=Comic+Neue:ital,wght@0,700;1,700&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      width: 1080px;
+      height: 1350px;
+      background: #F4EFE6;
+      color: #2E2E32;
+      font-family: 'Comic Neue', 'Inter', sans-serif;
+      overflow: hidden;
+      position: relative;
+    }
+    .canvas {
+      width: 1080px;
+      height: 1350px;
+      padding: 28px;
+      background: #F4EFE6;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+    .panel {
+      border: 8px solid #2E2E32;
+      background: #2E2E32;
+      position: relative;
+      overflow: hidden;
+    }
+    .panel img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* SLIDE 1 - CAPA MARVEL CLÁSSICA */
+    .top-bar {
+      background: #2E2E32;
+      color: #F4EFE6;
+      font-family: 'Anton', sans-serif;
+      font-size: 38px;
+      letter-spacing: 6px;
+      text-align: center;
+      padding: 12px 0;
+      border: 6px solid #2E2E32;
+      margin-bottom: 14px;
+    }
+    .cover-wrap {
+      flex: 1;
+      position: relative;
+      border: 8px solid #2E2E32;
+      overflow: hidden;
+      background: #2E2E32;
+    }
+    .cover-wrap img.bg {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .corner-box {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 170px;
+      background: #F4EFE6;
+      border-right: 7px solid #2E2E32;
+      border-bottom: 7px solid #2E2E32;
+      z-index: 10;
+      text-align: center;
+    }
+    .corner-box .ed {
+      background: #E04338;
+      color: #F4EFE6;
+      font-family: 'Anton', sans-serif;
+      font-size: 28px;
+      padding: 4px 0;
+      border-bottom: 5px solid #2E2E32;
+      letter-spacing: 2px;
+    }
+    .corner-box img {
+      width: 100%;
+      height: 145px;
+      object-fit: cover;
+      display: block;
+    }
+    .title-3d {
+      position: absolute;
+      top: 26px;
+      left: 190px;
+      right: 26px;
+      font-family: 'Bangers', cursive;
+      font-size: 96px;
+      line-height: 0.94;
+      color: #E04338;
+      transform: rotate(-3deg);
+      -webkit-text-stroke: 4px #2E2E32;
+      text-shadow: 7px 7px 0 #2E2E32, 12px 12px 0 rgba(46,46,50,0.35);
+      z-index: 10;
+      text-transform: uppercase;
+    }
+
+    /* SLIDES 2 & 3 - 2 PAINÉIS DIAGONAIS */
+    .split-wrap {
+      flex: 1;
+      position: relative;
+    }
+    .panel-top {
+      position: absolute;
+      inset: 0;
+      bottom: 43%;
+      clip-path: polygon(0 0, 100% 0, 100% 88%, 0 100%);
+      border: 8px solid #2E2E32;
+      overflow: hidden;
+    }
+    .panel-bottom {
+      position: absolute;
+      top: 52%;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      clip-path: polygon(0 12%, 100% 0, 100% 100%, 0 100%);
+      border: 8px solid #2E2E32;
+      overflow: hidden;
+    }
+    .diagonal-divider {
+      position: absolute;
+      top: 50%;
+      left: -40px;
+      right: -40px;
+      height: 22px;
+      background: #F4EFE6;
+      border-top: 8px solid #2E2E32;
+      border-bottom: 8px solid #2E2E32;
+      transform: rotate(-4.1deg);
+      z-index: 8;
+    }
+
+    /* SLIDE 4 - CLÍMAX + CAIXA DE DATA */
+    .date-box {
+      position: absolute;
+      top: 26px;
+      left: 26px;
+      background: #E04338;
+      color: #F4EFE6;
+      border: 6px solid #2E2E32;
+      box-shadow: 7px 7px 0 #2E2E32;
+      font-family: 'Anton', sans-serif;
+      font-size: 36px;
+      letter-spacing: 2px;
+      padding: 10px 24px;
+      z-index: 12;
+      text-transform: uppercase;
+    }
+
+    /* SLIDE 5 - FECHAMENTO + FAIXA CTA */
+    .cta-banner {
+      background: #E04338;
+      color: #F4EFE6;
+      border: 7px solid #2E2E32;
+      box-shadow: 0 -4px 0 #F4EFE6;
+      margin-top: 16px;
+      padding: 20px 26px;
+      text-align: center;
+      font-family: 'Anton', sans-serif;
+      font-size: 42px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+    }
+
+    /* BALÃO DE FALA HQ */
+    .bubble {
+      position: absolute;
+      background: #F4EFE6;
+      color: #2E2E32;
+      border: 6px solid #2E2E32;
+      border-radius: 50%;
+      padding: 26px 36px;
+      font-family: 'Comic Neue', sans-serif;
+      font-weight: 700;
+      font-size: 34px;
+      line-height: 1.18;
+      text-align: center;
+      max-width: 520px;
+      box-shadow: 8px 8px 0 rgba(46,46,50,0.9);
+      z-index: 20;
+      text-transform: uppercase;
+    }
+    .bubble::after {
+      content: "";
+      position: absolute;
+      bottom: -34px;
+      left: 55%;
+      width: 0;
+      height: 0;
+      border-left: 18px solid transparent;
+      border-right: 18px solid transparent;
+      border-top: 34px solid #2E2E32;
+    }
+    .bubble::before {
+      content: "";
+      position: absolute;
+      bottom: -23px;
+      left: calc(55% + 5px);
+      width: 0;
+      height: 0;
+      border-left: 13px solid transparent;
+      border-right: 13px solid transparent;
+      border-top: 26px solid #F4EFE6;
+      z-index: 21;
+    }
+    .b-capa { bottom: 48px; right: 36px; }
+    .b-mid { top: 44%; right: 34px; }
+    .b-climax { bottom: 50px; left: 36px; }
+    .b-end { top: 34px; right: 34px; }
+
+    .badge-num {
+      position: absolute;
+      bottom: 16px;
+      left: 18px;
+      background: #2E2E32;
+      color: #F4EFE6;
+      font-family: 'Anton', sans-serif;
+      font-size: 24px;
+      padding: 4px 12px;
+      z-index: 25;
+      letter-spacing: 1px;
+    }
+  </style>
+</head>
+<body>
+  <div id="app" class="canvas"></div>
+  <script>
+    const d = window.SLIDE_DATA || {};
+    const app = document.getElementById('app');
+
+    if (d.tipo === 1) {
+      app.innerHTML = `
+        <div class="top-bar">VITRINE DA ESQUERDA</div>
+        <div class="cover-wrap">
+          <img class="bg" src="${d.img1}" />
+          <div class="corner-box">
+            <div class="ed">${d.edicao || 'Nº 01'}</div>
+            <img src="${d.img1}" />
+          </div>
+          <div class="title-3d">${d.titulo || ''}</div>
+          <div class="bubble b-capa">${d.balao || ''}</div>
+        </div>`;
+    } else if (d.tipo === 2 || d.tipo === 3) {
+      app.innerHTML = `
+        <div class="split-wrap">
+          <div class="panel-top"><img src="${d.img1}" /></div>
+          <div class="diagonal-divider"></div>
+          <div class="panel-bottom"><img src="${d.img2}" /></div>
+          <div class="bubble b-mid">${d.balao || ''}</div>
+          <div class="badge-num">${d.tipo}/5</div>
+        </div>`;
+    } else if (d.tipo === 4) {
+      app.innerHTML = `
+        <div class="panel" style="flex:1">
+          <img src="${d.img1}" />
+          <div class="date-box">${d.dataCaixa || 'VIRADA HISTÓRICA'}</div>
+          <div class="bubble b-climax">${d.balao || ''}</div>
+          <div class="badge-num">4/5</div>
+        </div>`;
+    } else {
+      app.innerHTML = `
+        <div class="panel" style="flex:1">
+          <img src="${d.img1}" />
+          <div class="bubble b-end">${d.balao || ''}</div>
+          <div class="badge-num">5/5</div>
+        </div>
+        <div class="cta-banner">${d.cta || 'COMENTE E COMPARTILHE!'}</div>`;
+    }
+  </script>
+</body>
+</html>
