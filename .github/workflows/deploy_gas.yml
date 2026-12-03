@@ -6,6 +6,7 @@ on:
       - main
     paths:
       - "gas/**"
+      - ".github/workflows/deploy_gas.yml"
   workflow_dispatch:
 
 jobs:
@@ -31,5 +32,9 @@ jobs:
 
       - name: Enviar código e atualizar implantação do Apps Script
         run: |
+          cp .clasp.json gas/.clasp.json
+          sed -i 's/"rootDir": "gas"/"rootDir": "."/' gas/.clasp.json
+          cd gas
+          ls -la
           clasp push -f
           clasp deploy -i AKfycbyPuNk0k9QdDt1ssnLdJGwkynTmOrTHTOKpCH1CM30ju1n9xV7eka5sxe1lXe2cr0cKUw -d "Auto deploy via GitHub"
