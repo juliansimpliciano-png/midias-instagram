@@ -36,10 +36,6 @@ jobs:
           const clientSecret = tok.client_secret || rc.oauth2ClientSettings?.clientSecret;
           const refreshToken = tok.refresh_token;
 
-          if (!refreshToken || !clientId || !clientSecret) {
-            throw new Error("CLASPRC_JSON incompleto: chaves encontradas = " + Object.keys(rc).join(","));
-          }
-
           (async () => {
             const tokenRes = await fetch("https://oauth2.googleapis.com/token", {
               method: "POST",
@@ -60,13 +56,27 @@ jobs:
             };
             const base = `https://script.googleapis.com/v1/projects/${SCRIPT_ID}`;
 
+            const getRes = await fetch(`${base}/content`, { headers });
+            const getData = await getRes.json();
+            if (!getRes.ok) throw new Error("Erro getContent: " + JSON.stringify(getData));
+
+            console.log("Arquivos no projeto:", getData.files.map(f => `${f.name} (${f.type})`).join(", "));
+
+            const novoCodigo = fs.readFileSync("gas/Codigo.gs", "utf8");
+            const manifest = getData.files.find(f => f.name === "appsscript") || {
+              name: "appsscript",
+              type: "JSON",
+              source: fs.readFileSync("gas/appsscript.json", "utf8")
+            };
+            const scriptFile = getData.files.find(f => f.type === "SERVER_JS") || { name: "Código", type: "SERVER_JS" };
+
             const pushRes = await fetch(`${base}/content`, {
               method: "PUT",
               headers,
               body: JSON.stringify({
                 files: [
-                  { name: "appsscript", type: "JSON", source: fs.readFileSync("gas/appsscript.json", "utf8") },
-                  { name: "Codigo", type: "SERVER_JS", source: fs.readFileSync("gas/Codigo.gs", "utf8") }
+                  { name: manifest.name, type: manifest.type, source: manifest.source },
+                  { name: scriptFile.name, type: "SERVER_JS", source: novoCodigo }
                 ]
               })
             });
