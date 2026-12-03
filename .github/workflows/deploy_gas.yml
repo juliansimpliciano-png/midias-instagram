@@ -1,0 +1,35 @@
+name: Deploy Google Apps Script
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "gas/**"
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repositório
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Instalar clasp
+        run: npm install -g @google/clasp
+
+      - name: Configurar credenciais clasp
+        env:
+          CLASPRC_JSON: ${{ secrets.CLASPRC_JSON }}
+        run: |
+          echo "$CLASPRC_JSON" > ~/.clasprc.json
+
+      - name: Enviar código e atualizar implantação do Apps Script
+        run: |
+          clasp push -f
+          clasp deploy -i AKfycbyPuNk0k9QdDt1ssnLdJGwkynTmOrTHTOKpCH1CM30ju1n9xV7eka5sxe1lXe2cr0cKUw -d "Auto deploy via GitHub"
