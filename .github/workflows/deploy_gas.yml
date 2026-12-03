@@ -27,7 +27,7 @@ jobs:
         run: |
           node - << 'EOF'
           const fs = require("fs");
-          const SCRIPT_ID = "1CjgeYXEywgOGGlixCLDK4csUWBt9bEAs-8vLpQYUGU38U6tCmxrHCyHh";
+          const SCRIPT_ID = "1CjgeYXEywgOGGIixCLDK4csUWBt9bEAs-8vLpQYUGU38U6tCmxrHCyHh";
           const DEPLOY_ID = "AKfycbyPuNk0k9QdDt1ssnLdJGwkynTmOrTHTOKpCH1CM30ju1n9xV7eka5sxe1lXe2cr0cKUw";
 
           const rc = JSON.parse(process.env.CLASPRC_JSON);
