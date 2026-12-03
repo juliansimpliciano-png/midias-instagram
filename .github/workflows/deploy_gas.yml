@@ -21,8 +21,8 @@ jobs:
         with:
           node-version: "20"
 
-      - name: Instalar clasp
-        run: npm install -g @google/clasp
+      - name: Instalar clasp estável
+        run: npm install -g @google/clasp@2.4.2
 
       - name: Configurar credenciais clasp
         env:
@@ -35,6 +35,6 @@ jobs:
           cp .clasp.json gas/.clasp.json
           sed -i 's/"rootDir": "gas"/"rootDir": "."/' gas/.clasp.json
           cd gas
-          ls -la
+          clasp -v
           clasp push -f
           clasp deploy -i AKfycbyPuNk0k9QdDt1ssnLdJGwkynTmOrTHTOKpCH1CM30ju1n9xV7eka5sxe1lXe2cr0cKUw -d "Auto deploy via GitHub"
