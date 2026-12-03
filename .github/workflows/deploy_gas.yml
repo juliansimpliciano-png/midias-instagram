@@ -21,20 +21,82 @@ jobs:
         with:
           node-version: "20"
 
-      - name: Instalar clasp estável
-        run: npm install -g @google/clasp@2.4.2
-
-      - name: Configurar credenciais clasp
+      - name: Enviar código e atualizar implantação via API oficial
         env:
           CLASPRC_JSON: ${{ secrets.CLASPRC_JSON }}
         run: |
-          echo "$CLASPRC_JSON" > ~/.clasprc.json
+          node - << 'EOF'
+          const fs = require("fs");
+          const SCRIPT_ID = "1CjgeYXEywgOGGlixCLDK4csUWBt9bEAs-8vLpQYUGU38U6tCmxrHCyHh";
+          const DEPLOY_ID = "AKfycbyPuNk0k9QdDt1ssnLdJGwkynTmOrTHTOKpCH1CM30ju1n9xV7eka5sxe1lXe2cr0cKUw";
 
-      - name: Enviar código e atualizar implantação do Apps Script
-        run: |
-          cp .clasp.json gas/.clasp.json
-          sed -i 's/"rootDir": "gas"/"rootDir": "."/' gas/.clasp.json
-          cd gas
-          clasp -v
-          clasp push -f
-          clasp deploy -i AKfycbyPuNk0k9QdDt1ssnLdJGwkynTmOrTHTOKpCH1CM30ju1n9xV7eka5sxe1lXe2cr0cKUw -d "Auto deploy via GitHub"
+          const rc = JSON.parse(process.env.CLASPRC_JSON);
+          const tok = rc.tokens?.default || rc.token || rc;
+          const clientId = tok.client_id || rc.oauth2ClientSettings?.clientId;
+          const clientSecret = tok.client_secret || rc.oauth2ClientSettings?.clientSecret;
+          const refreshToken = tok.refresh_token;
+
+          if (!refreshToken || !clientId || !clientSecret) {
+            throw new Error("CLASPRC_JSON incompleto: chaves encontradas = " + Object.keys(rc).join(","));
+          }
+
+          (async () => {
+            const tokenRes = await fetch("https://oauth2.googleapis.com/token", {
+              method: "POST",
+              headers: { "Content-Type": "application/x-www-form-urlencoded" },
+              body: new URLSearchParams({
+                client_id: clientId,
+                client_secret: clientSecret,
+                refresh_token: refreshToken,
+                grant_type: "refresh_token"
+              })
+            });
+            const tokenData = await tokenRes.json();
+            if (!tokenData.access_token) throw new Error("Erro OAuth: " + JSON.stringify(tokenData));
+
+            const headers = {
+              Authorization: `Bearer ${tokenData.access_token}`,
+              "Content-Type": "application/json"
+            };
+            const base = `https://script.googleapis.com/v1/projects/${SCRIPT_ID}`;
+
+            const pushRes = await fetch(`${base}/content`, {
+              method: "PUT",
+              headers,
+              body: JSON.stringify({
+                files: [
+                  { name: "appsscript", type: "JSON", source: fs.readFileSync("gas/appsscript.json", "utf8") },
+                  { name: "Codigo", type: "SERVER_JS", source: fs.readFileSync("gas/Codigo.gs", "utf8") }
+                ]
+              })
+            });
+            const pushData = await pushRes.json();
+            if (!pushRes.ok) throw new Error("Erro updateContent: " + JSON.stringify(pushData));
+            console.log("Código atualizado!");
+
+            const verRes = await fetch(`${base}/versions`, {
+              method: "POST",
+              headers,
+              body: JSON.stringify({ description: "Auto deploy via GitHub" })
+            });
+            const verData = await verRes.json();
+            if (!verRes.ok) throw new Error("Erro createVersion: " + JSON.stringify(verData));
+            console.log("Nova versão criada:", verData.versionNumber);
+
+            const depRes = await fetch(`${base}/deployments/${DEPLOY_ID}`, {
+              method: "PUT",
+              headers,
+              body: JSON.stringify({
+                deploymentConfig: {
+                  scriptId: SCRIPT_ID,
+                  versionNumber: verData.versionNumber,
+                  manifestFileName: "appsscript",
+                  description: "Auto deploy via GitHub"
+                }
+              })
+            });
+            const depData = await depRes.json();
+            if (!depRes.ok) throw new Error("Erro updateDeployment: " + JSON.stringify(depData));
+            console.log("Implantação atualizada com sucesso!");
+          })();
+          EOF
