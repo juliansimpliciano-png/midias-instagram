@@ -196,7 +196,8 @@ function obterDadosCRM() {
     else if (statusUpper === "PUBLICADO") stats.publicado++;
     else if (statusUpper.startsWith("ERRO")) stats.erro++;
 
-    if (stats.porTipo.hasOwnProperty(tipo)) stats.porTipo[tipo]++;
+    const tipoNorm = (tipo === "CARROSSEL_HQ") ? "CARROSSEL" : tipo;
+    if (stats.porTipo.hasOwnProperty(tipoNorm)) stats.porTipo[tipoNorm]++;
     else stats.porTipo.TEXTO++;
 
     posts.push({
@@ -315,7 +316,7 @@ function processarPosts() {
         if (tipoPost === "REELS") {
           sheet.getRange(linha, 8).setValue(pacote.prompt_flow || "");
           sheet.getRange(linha, 5).setValue("REVISAR");
-        } else if (tipoPost === "CARROSSEL") {
+        } else if (tipoPost === "CARROSSEL" || tipoPost === "CARROSSEL_HQ") {
           if (!CF_ACCOUNT_ID || !CF_API_TOKEN) throw new Error("Configure CF_ACCOUNT_ID e CF_API_TOKEN.");
           if (!GH_USER || !GH_REPO || !GH_TOKEN) throw new Error("Configure GH_USER, GH_REPO e GH_TOKEN.");
 
@@ -443,7 +444,7 @@ function gerarConteudo(tema, tipoPost, apiKey, estiloReels) {
 
   if (tipoPost === "IMAGEM") {
     instrucaoMidia = `Gere exatamente 1 prompt visual em inglês em "prompts_imagem" descrevendo uma cena de HQ impasto sem nenhum texto ou placa.`;
-  } else if (tipoPost === "CARROSSEL") {
+  } else if (tipoPost === "CARROSSEL" || tipoPost === "CARROSSEL_HQ") {
     formatoJson = `{"legenda": "...", "hq": {"emocao": "...", "edicao": "Nº 01", "titulo_capa": "...", "data_caixa": "...", "cta_rodape": "...", "baloes": ["...", "...", "...", "...", "..."], "paineis_prompt": ["...", "...", "...", "...", "...", "...", "..."]}}`;
     instrucaoMidia = [
       `Para "hq", crie um roteiro de 5 slides seguindo a identidade Carrossel HQ Vitrine da Esquerda:`,
