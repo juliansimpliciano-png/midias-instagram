@@ -1,25 +1,44 @@
-import fs from "fs";
-import path from "path";
-import { chromium } from "playwright";
+name: Render Carrossel HQ
 
-const payloadPath = process.env.HQ_PAYLOAD_PATH || "hq_payload.json";
-const data = JSON.parse(fs.readFileSync(payloadPath, "utf-8"));
-const templateHtml = fs.readFileSync(path.resolve("hq_renderer/template.html"), "utf-8");
+on:
+  repository_dispatch:
+    types: [render-hq]
 
-fs.mkdirSync("posts", { recursive: true });
+permissions:
+  contents: write
 
-const browser = await chromium.launch();
-const page = await browser.newPage({ viewport: { width: 1080, height: 1350 } });
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repositório
+        uses: actions/checkout@v4
 
-for (const slide of data.slides) {
-  const injected = templateHtml.replace(
-    "<script>",
-    `<script>window.SLIDE_DATA = ${JSON.stringify(slide)};`
-  );
-  await page.setContent(injected, { waitUntil: "networkidle" });
-  const outPath = path.join("posts", slide.filename);
-  await page.screenshot({ path: outPath, type: "png" });
-  console.log("Generated:", outPath);
-}
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
 
-await browser.close();
+      - name: Instalar Playwright Chromium
+        run: |
+          npm init -y
+          npm install playwright
+          npx playwright install chromium
+
+      - name: Gravar payload HQ
+        env:
+          PAYLOAD: ${{ toJson(github.event.client_payload) }}
+        run: |
+          echo "$PAYLOAD" > hq_payload.json
+
+      - name: Renderizar 5 PNGs 1080x1350
+        run: node hq_renderer/render.mjs
+
+      - name: Remover arquivo temporário e publicar PNGs
+        run: |
+          rm -f hq_payload.json
+          git config user.name "InstaCRM Bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add posts/
+          git commit -m "Render Carrossel HQ" || exit 0
+          git push
