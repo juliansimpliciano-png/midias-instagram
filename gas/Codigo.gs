@@ -307,6 +307,10 @@ function processarPosts() {
     const estiloReels = String(dados[i][8] || "Motion Vetorial").trim();
 
     if (status === "GERAR" && tema !== "") {
+      if (tipoPost === "CARROSSEL" || tipoPost === "CARROSSEL_HQ") {
+        // Carrosséis são gerados pelo Nano Banana 3 no Gemini (não usar Cloudflare/Playwright)
+        continue;
+      }
       try {
         if (!GEMINI_KEY) throw new Error("GEMINI_KEY não configurada.");
 
