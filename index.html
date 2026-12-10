@@ -117,6 +117,7 @@
     .b-PUBLICADO { background: #D1FAE5; color: #065F46; }
     .b-ERRO { background: #FEE2E2; color: #B91C1C; }
     .b-tipo { background: #F4F4F5; color: #3F3F46; }
+    .b-estilo { background: #FCE7F3; color: #9D174D; }
     .post-date { font-size: 11px; color: var(--muted); font-weight: 500; }
     .post-title { font-size: 14px; font-weight: 700; margin: 2px 0 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .post-caption { font-size: 12px; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.4; }
@@ -195,7 +196,6 @@
 <body>
   <div id="toast" class="toast"></div>
 
-  <!-- TELA DE PIN (APENAS 1ª VEZ NO APARELHO) -->
   <div id="pinScreen" class="pin-screen hidden">
     <div class="pin-card">
       <img src="https://raw.githubusercontent.com/juliansimpliciano-png/midias-instagram/main/posts/icone-instacrm-preto.jpg" alt="Logo" style="width:64px;height:64px;border-radius:16px;margin-bottom:12px" />
@@ -301,13 +301,31 @@
         </div>
         <div>
           <label>Formato (Tipo_Post)</label>
-          <select id="fTipo">
+          <select id="fTipo" onchange="alternarCampoEstiloReels()">
             <option value="IMAGEM">IMAGEM</option>
             <option value="CARROSSEL">CARROSSEL</option>
             <option value="REELS">REELS</option>
             <option value="TEXTO">TEXTO</option>
           </select>
         </div>
+      </div>
+
+      <div id="estiloReelsBox" class="hidden">
+        <label>Estilo Criativo do Reel (Estilo_Reels)</label>
+        <select id="fEstiloReels">
+          <option value="Motion Vetorial">Motion Vetorial (SVG + Tipografia Limpa)</option>
+          <option value="Storytelling Editorial">Storytelling Editorial (ABT + Macro/Tátil)</option>
+          <option value="Explicativo Vox">Explicativo Vox (Jornal + Colagem)</option>
+          <option value="Arquivo Retrô">Arquivo Retrô (Acervo 16mm / Vintage)</option>
+        </select>
+      </div>
+
+      <div id="estiloCarrosselBox" class="hidden">
+        <label>Identidade Visual do Carrossel (Estilo_Carrossel)</label>
+        <select id="fEstiloCarrossel">
+          <option value="HQ Vitrine da Esquerda">HQ Vitrine da Esquerda (Impasto + Nanquim)</option>
+          <option value="Comic-Punk & Streetwear">Comic-Punk &amp; Streetwear (Serigrafia)</option>
+        </select>
       </div>
 
       <label>Tema / Ideia (Tema_Prompt) <span id="temaCount" style="float:right;font-weight:500">0 chars • sem limite</span></label>
@@ -471,7 +489,7 @@
 
     async function rodarAutomacao() {
       try {
-        toast('Executando Gemini / Cloudflare / Instagram...');
+        toast('Executando Gemini / Slides / Instagram...');
         STATE = await chamarApi({ action: 'process' });
         renderizarDashboard();
         renderizarPosts();
@@ -596,6 +614,12 @@
         ? `<button class="quick-approve" onclick="aprovarRapido(event, ${p.linha})">✓ Aprovar e Agendar</button>`
         : '';
 
+      const estiloBadge = p.tipo === 'REELS' && p.estiloReels
+        ? `<span class="badge b-estilo">${escapeHtml(p.estiloReels)}</span>`
+        : ((p.tipo === 'CARROSSEL' || p.tipo === 'CARROSSEL_HQ') && p.estiloCarrossel
+            ? `<span class="badge b-estilo">${escapeHtml(p.estiloCarrossel)}</span>`
+            : '');
+
       return `
         <div class="post-card" onclick="abrirModal(${p.linha})">
           <div class="post-thumb">${thumb}</div>
@@ -603,6 +627,7 @@
             <div class="post-meta">
               <span class="badge b-${stClass}">${stClass}</span>
               <span class="badge b-tipo">${p.tipo}</span>
+              ${estiloBadge}
               <span class="post-date">${p.dataBr || 'Sem data'}</span>
             </div>
             <div class="post-title">${escapeHtml(p.tema || 'Sem tema')}</div>
@@ -629,7 +654,7 @@
     }
 
     function abrirNovoPost() {
-      POST_EDIT = { linha: null, dataIso: '', tema: '', urlImagem: '', legenda: '', status: 'GERAR', tipo: 'IMAGEM', promptFlow: '' };
+      POST_EDIT = { linha: null, dataIso: '', tema: '', urlImagem: '', legenda: '', status: 'GERAR', tipo: 'IMAGEM', promptFlow: '', estiloReels: 'Motion Vetorial', estiloCarrossel: 'HQ Vitrine da Esquerda' };
       document.getElementById('modalTitle').textContent = 'Novo Conteúdo';
       document.getElementById('btnExcluir').classList.add('hidden');
       preencherModal(POST_EDIT);
@@ -646,14 +671,23 @@
       document.getElementById('modalBg').classList.add('open');
     }
 
+    function alternarCampoEstiloReels() {
+      const tipo = document.getElementById('fTipo').value;
+      document.getElementById('estiloReelsBox').classList.toggle('hidden', tipo !== 'REELS');
+      document.getElementById('estiloCarrosselBox').classList.toggle('hidden', tipo !== 'CARROSSEL' && tipo !== 'CARROSSEL_HQ');
+    }
+
     function preencherModal(p) {
       document.getElementById('fData').value = p.dataIso || '';
       document.getElementById('fTipo').value = p.tipo || 'IMAGEM';
+      document.getElementById('fEstiloReels').value = p.estiloReels || 'Motion Vetorial';
+      document.getElementById('fEstiloCarrossel').value = p.estiloCarrossel || 'HQ Vitrine da Esquerda';
       document.getElementById('fTema').value = p.tema || '';
       document.getElementById('fLegenda').value = p.legenda || '';
       document.getElementById('fUrl').value = p.urlImagem || '';
       document.getElementById('fFlow').value = p.promptFlow || '';
       selecionarStatus(p.status.toUpperCase().startsWith('ERRO') ? 'REVISAR' : p.status);
+      alternarCampoEstiloReels();
       atualizarContador();
       atualizarContadorTema();
       atualizarPreviewMidia();
@@ -702,6 +736,8 @@
         linha: POST_EDIT ? POST_EDIT.linha : null,
         dataIso: document.getElementById('fData').value,
         tipo: document.getElementById('fTipo').value,
+        estiloReels: document.getElementById('fEstiloReels').value,
+        estiloCarrossel: document.getElementById('fEstiloCarrossel').value,
         tema: document.getElementById('fTema').value,
         legenda: document.getElementById('fLegenda').value,
         urlImagem: document.getElementById('fUrl').value,
