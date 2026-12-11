@@ -211,7 +211,8 @@ function obterDadosCRM() {
       idPost: String(dados[i][5] || "").trim(),
       tipo: tipo,
       promptFlow: String(dados[i][7] || "").trim(),
-      estiloReels: String(dados[i][8] || "Motion Vetorial").trim()
+      estiloReels: String(dados[i][8] || "Motion Vetorial").trim(),
+      estiloCarrossel: String(dados[i][9] || "HQ Vitrine da Esquerda").trim()
     });
   }
 
@@ -244,6 +245,7 @@ function salvarPostCRM(post) {
   sheet.getRange(linhaAlvo, 7).setValue(String(post.tipo || "IMAGEM").trim().toUpperCase());
   sheet.getRange(linhaAlvo, 8).setValue(String(post.promptFlow || "").trim());
   sheet.getRange(linhaAlvo, 9).setValue(String(post.estiloReels || "Motion Vetorial").trim());
+  sheet.getRange(linhaAlvo, 10).setValue(String(post.estiloCarrossel || "HQ Vitrine da Esquerda").trim());
 
   return obterDadosCRM();
 }
@@ -396,7 +398,20 @@ function processarPosts() {
       continue;
     }
 
-    if (status === "AGENDADO" && urlMidia !== "" && legenda !== "") {
+    let urlMidiaAtual = urlMidia;
+    if (urlMidiaAtual && urlMidiaAtual.indexOf("drive.google.com") !== -1 && GH_USER && GH_REPO && GH_TOKEN) {
+      try {
+        urlMidiaAtual = sincronizarDriveParaGitHub_(
+          sheet, linha, urlMidiaAtual,
+          GH_USER.trim(), GH_REPO.trim(), GH_TOKEN.trim(), GH_BRANCH.trim()
+        );
+      } catch (erroSync) {
+        sheet.getRange(linha, 5).setValue("ERRO: " + erroSync.message);
+        continue;
+      }
+    }
+
+    if (status === "AGENDADO" && urlMidiaAtual !== "" && legenda !== "") {
       const dataAgendada = valorData instanceof Date ? valorData : new Date(valorData);
       if (isNaN(dataAgendada.getTime())) {
         sheet.getRange(linha, 5).setValue("ERRO: Data_Hora inválida.");
@@ -406,7 +421,7 @@ function processarPosts() {
       if (dataAgendada <= agora) {
         try {
           if (!IG_TOKEN || !IG_USER_ID) throw new Error("IG_TOKEN ou IG_USER_ID não configurados.");
-          const postId = publicarNoInstagram(urlMidia, legenda, IG_USER_ID.trim(), IG_TOKEN.trim());
+          const postId = publicarNoInstagram(urlMidiaAtual, legenda, IG_USER_ID.trim(), IG_TOKEN.trim());
           sheet.getRange(linha, 5).setValue("PUBLICADO");
           sheet.getRange(linha, 6).setValue(postId);
         } catch (erro) {
@@ -530,6 +545,48 @@ function gerarImagemCloudflare(promptVisual, accountId, apiToken) {
 
 function salvarBackupDrive(blob, folderId) {
   DriveApp.getFolderById(folderId).createFile(blob);
+}
+
+function extrairIdDrive_(url) {
+  const m1 = String(url).match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
+  if (m1) return m1[1];
+  const m2 = String(url).match(/[?&]id=([a-zA-Z0-9_-]+)/);
+  if (m2) return m2[1];
+  return "";
+}
+
+function sincronizarDriveParaGitHub_(sheet, linha, urlMidia, owner, repo, token, branch) {
+  const urls = String(urlMidia).split(/[\n,]+/).map(u => u.trim()).filter(Boolean);
+  const timestamp = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), "yyyyMMdd_HHmmss");
+  let alterou = false;
+
+  const novasUrls = urls.map((u, idx) => {
+    if (u.indexOf("drive.google.com") === -1) return u;
+    const fileId = extrairIdDrive_(u);
+    if (!fileId) return u;
+
+    const file = DriveApp.getFileById(fileId);
+    const blob = file.getBlob();
+    const mime = blob.getContentType() || "image/jpeg";
+    const ext = mime.indexOf("png") !== -1 ? "png" : (mime.indexOf("mp4") !== -1 ? "mp4" : "jpg");
+    const nomeArquivo = `slide_L${linha}_${timestamp}_${idx + 1}.${ext}`;
+    const base64 = Utilities.base64Encode(blob.getBytes());
+
+    const rawUrl = enviarParaGitHub(
+      owner, repo, token, branch,
+      `posts/${nomeArquivo}`,
+      base64,
+      `Sync Drive -> GitHub (${nomeArquivo})`
+    );
+    alterou = true;
+    return rawUrl;
+  });
+
+  const resultado = novasUrls.join("\n");
+  if (alterou) {
+    sheet.getRange(linha, 3).setValue(resultado);
+  }
+  return resultado;
 }
 
 function enviarParaGitHub(owner, repo, token, branch, path, base64Content, commitMessage) {
