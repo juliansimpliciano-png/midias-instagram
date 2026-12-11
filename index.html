@@ -2,8 +2,11 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
-  <title>InstaCRM • Gestão & Dashboard</title>
+  <title>InstaCRM v2.1 • Gestão & Dashboard</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/jpeg" href="https://raw.githubusercontent.com/juliansimpliciano-png/midias-instagram/main/posts/icone-instacrm-preto.jpg" />
   <link rel="apple-touch-icon" href="https://raw.githubusercontent.com/juliansimpliciano-png/midias-instagram/main/posts/icone-instacrm-preto.jpg" />
@@ -645,7 +648,7 @@
       if (!post) return;
       try {
         toast('Aprovando post...');
-        STATE = await chamarApi({ action: 'save', post: { ...post, status: 'AGENDADO' } });
+        STATE = await chamarApi({ action: 'save', post: { ...post, estiloCarrossel: post.estiloCarrossel || 'HQ Vitrine da Esquerda', status: 'AGENDADO' } });
         renderizarDashboard();
         renderizarPosts();
         toast('Post movido para AGENDADO!');
@@ -682,7 +685,9 @@
       document.getElementById('fData').value = p.dataIso || '';
       document.getElementById('fTipo').value = p.tipo || 'IMAGEM';
       document.getElementById('fEstiloReels').value = p.estiloReels || 'Motion Vetorial';
-      document.getElementById('fEstiloCarrossel').value = p.estiloCarrossel || 'HQ Vitrine da Esquerda';
+      const estCar = String(p.estiloCarrossel || 'HQ Vitrine da Esquerda').trim();
+      const selCar = document.getElementById('fEstiloCarrossel');
+      selCar.value = Array.from(selCar.options).some(o => o.value === estCar) ? estCar : 'HQ Vitrine da Esquerda';
       document.getElementById('fTema').value = p.tema || '';
       document.getElementById('fLegenda').value = p.legenda || '';
       document.getElementById('fUrl').value = p.urlImagem || '';
@@ -738,7 +743,7 @@
         dataIso: document.getElementById('fData').value,
         tipo: document.getElementById('fTipo').value,
         estiloReels: document.getElementById('fEstiloReels').value,
-        estiloCarrossel: document.getElementById('fEstiloCarrossel').value,
+        estiloCarrossel: (document.getElementById('fEstiloCarrossel').value || 'HQ Vitrine da Esquerda').trim(),
         tema: document.getElementById('fTema').value,
         legenda: document.getElementById('fLegenda').value,
         urlImagem: document.getElementById('fUrl').value,
